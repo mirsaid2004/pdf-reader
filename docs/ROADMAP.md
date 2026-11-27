@@ -4,12 +4,15 @@ Ideas and plans for what comes **after** the current phases (0–8). Nothing her
 starting point for deciding what to build next. Following the project rules, each item would still get its own phase
 proposal (file structure, DB changes, dependencies) and wait for approval before any code is written.
 
-Two features are planned in depth:
+Three features are planned in depth:
 
 - **A. Listen:** have the book read aloud (text-to-speech).
 - **B. Quizzes:** check your knowledge of a section with AI-generated questions.
+- **C. Scan a book:** photograph a paper book's pages over several days and get a searchable PDF in the library.
 
-Both were listed as out of scope in the original brief ("text-to-speech", "OCR"), so this is the "later" plan.
+All three were listed as out of scope in the original brief ("text-to-speech", "OCR"), so this is the "later" plan.
+
+Before any of them, the project gets a health pass (structure, UI kit, tests, CI): see [`HEALTH-PLAN.md`](HEALTH-PLAN.md).
 
 ---
 
@@ -290,12 +293,91 @@ All cascade on user/book delete, like the existing tables.
 
 ---
 
+## C. Scan a book (photos → searchable PDF)
+
+### What the user gets
+
+- **New scan** in the library: name the book, then photograph pages with the phone camera (or pick photos).
+- Upload a batch today (e.g. pages 1–10) and **keep adding batches on later days** until the last page. The book is
+  readable after every batch, and progress, bookmarks and highlights carry on as it grows.
+- A page editor: reorder, delete, retake, rotate and crop pages. Warnings for gaps or duplicates ("pages 31–32
+  missing"), based on the page numbers OCR finds.
+- The result is an **ordinary book** in the library: the reader, search, highlights, Listen and Quizzes all work on it.
+
+### Output: searchable scan, not a re-typeset book
+
+|                  | **1. Searchable scan** (recommended)                                     | **2. Rebuilt book**                                                     |
+| ---------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| What it is       | Each cleaned photo is a PDF page; OCR words sit on it as invisible text  | Text extracted and re-typeset; illustrations cropped and placed         |
+| Fidelity         | Looks exactly like the paper page                                        | Reflowable, but OCR errors and lost layout (columns, footnotes, tables) |
+| Difficulty       | Medium, well known (OCRmyPDF and phone scanner apps work this way)       | Very hard to do reliably                                                |
+| Fits the reader? | Yes: a PDF with a text layer, so search/highlights/`has_text_layer` work | Yes, but every mistake needs manual correction                          |
+
+**Recommended:** build **1**. Option 2 could come much later as an optional "clean text" view.
+
+### Pipeline
+
+1. **Capture:** `<input type="file" accept="image/*" capture="environment" multiple>` (camera on phones, gallery
+   elsewhere). Convert HEIC (iPhone) in the browser.
+2. **Clean up** (client): detect page edges, fix perspective, deskew, boost contrast. Start simpler (manual crop +
+   rotate + contrast); automatic edge detection (OpenCV.js) is a heavy dependency, so it comes later if needed.
+3. **Downscale** to ~1600–2000 px on the long side and recompress as JPEG/WebP; raw phone photos would make huge PDFs.
+4. **Upload** each processed page **browser → R2 via presigned PUT**, same as PDFs today (never through Netlify
+   functions). Keep the original photo too, so a page can be re-processed.
+5. **OCR**, behind one interface so the engine can be swapped:
+   - _Tesseract.js_ (in the browser): free, private, no server. Weaker on phone photos. **Start here.**
+   - _Cloud OCR_ (Google Vision / AWS Textract / Azure): accurate word boxes, costs per page, needs a key and consent.
+   - _Claude vision_: very good text, but no reliable word coordinates, so not suited to the invisible text layer. It
+     could help later for option 2 or for describing figures.
+6. **Assemble** the PDF: each page image plus invisible OCR words drawn at their positions (`pdf-lib`). Write it to the
+   usual `users/{userId}/books/{bookId}/book.pdf` key, page 1 becomes the cover, outline empty (or user-defined later).
+7. **Rebuild after each batch** from the stored processed pages. That stays cheap at book size and keeps the PDF a plain
+   file for the existing reader. Reading progress is by page number, so appending pages never breaks it. Reordering or
+   deleting earlier pages can move highlights; warn before that (or remap by page id).
+
+Doing steps 2–6 in the browser matches how upload works today (cover, outline, page count are all extracted
+client-side) and avoids Netlify function time limits. Cloud OCR, if chosen, is one short call per page.
+
+### Data changes (sketch)
+
+```
+books        + source ('upload' | 'scan'), + scan_status ('draft' | 'in_progress' | 'complete')
+scan_pages   id, book_id, position, photo_key, processed_key, ocr_text, ocr_words (jsonb),
+             detected_page_number, width, height, status ('uploaded' | 'processed' | 'failed'), created_at
+```
+
+`scan_pages` cascades on book delete; R2 keys are derived server-side as today
+(`users/{userId}/books/{bookId}/pages/{pageId}.{jpg|webp}`). Orphan cleanup (Deferred §1) must cover these keys.
+
+### Milestones
+
+1. **Scan MVP:** create a scan draft, multi-photo upload, reorder/delete, assemble an image-only PDF (no OCR yet). _(M)_
+2. **OCR + text layer:** Tesseract.js, invisible text, `has_text_layer` set, search works. _(M)_
+3. **Batches over days:** append flow, gap/duplicate warnings from detected page numbers, "mark complete". _(S)_
+4. **Better capture:** automatic edge detection and perspective fix; optional cloud OCR engine. _(M–L)_
+
+### Risks
+
+- **OCR quality** on curved pages, shadows and small print. Mitigate with clean-up, retake prompts, and a swappable
+  engine.
+- **Phone performance and memory:** process pages one at a time in a Web Worker; Tesseract language data is a ~10 MB
+  one-time download.
+- **PDF size:** large books with many images. Keep the downscale/compression settings in one place and measure.
+- **Copyright:** fine for scanning books you own for personal reading, which matches the "no sharing" rule. It would
+  need rethinking only if sharing ever came in.
+
+### Dependencies to approve
+
+`pdf-lib` (PDF assembly), `tesseract.js` (OCR), maybe a HEIC decoder; later `opencv.js` or a cloud OCR SDK/`fetch`.
+
+---
+
 ## Shared prerequisites
 
 | Need                                                            | Used by               | Notes                                                                                             |
 | --------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------- |
 | **Settings page** with AI consent, voice defaults, daily limits | A, B                  | Small; also a good home for account actions                                                       |
-| **OCR for scanned PDFs**                                        | A, B                  | Currently out of scope. Needed to support books with `has_text_layer = false`                     |
+| **OCR for scanned PDFs**                                        | A, B, C               | Built for C (Tesseract.js first); the same engine can later add a text layer to uploaded scans    |
 | **Server-side text extraction**                                 | B (and A stage 2)     | pdf.js in Node, reading the PDF from R2                                                           |
 | **Background jobs**                                             | A stage 2, B at scale | Netlify background functions or a queue; request time limits apply                                |
 | **AI provider key + usage tracking**                            | B (and A stage 2)     | New env vars; spend visibility; per-user caps                                                     |
@@ -310,10 +392,14 @@ quizzes. Reading aloud with browser voices needs none.
 1. **Phase 8:** polish (skeletons, error boundaries, toasts, Lighthouse) is done; the rest of the original Phase 8
    (orphan cleanup, Playwright E2E, deploy + README) is described in _Deferred from Phase 8_ above and should be
    finished **before** the AI features, so those are built on a tested, deployed base.
-2. **Phase 9: Listen MVP** (browser voices): quick win, no cost, no new dependency.
-3. **Phase 10: Settings + AI consent + Quiz MVP.**
-4. **Phase 11: Quiz types, grading, review, flashcards.**
-5. **Later:** pre-rendered cloud audio, OCR, and the ideas below.
+2. **Project health** (see [`HEALTH-PLAN.md`](HEALTH-PLAN.md)): structure, UI kit, tests and CI, before new features.
+3. **Listen MVP** (browser voices): quick win, no cost, no new dependency.
+4. **Settings + AI consent + Quiz MVP.**
+5. **Scan a book** milestones 1–3 (also brings OCR, which unlocks Listen/Quizzes for scanned books).
+6. **Quiz types, grading, review, flashcards.**
+7. **Later:** pre-rendered cloud audio, better scan capture, and the ideas below.
+
+Phase numbers are assigned when each phase is proposed.
 
 ## Other ideas (not planned)
 
