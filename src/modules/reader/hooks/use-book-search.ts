@@ -175,6 +175,11 @@ export function useBookSearch({
     () => () => {
       controller.current?.abort();
       clearTimeout(uiTimer.current);
+      uiTimer.current = undefined;
+      // The aborted run never reaches a final status (it can stop while still "loading"),
+      // so let the next start() run again. The effect that calls start() re-runs when the
+      // reader is shown again (hidden routes keep state but re-run effects) and in Strict Mode.
+      started.current = false;
     },
     [],
   );
