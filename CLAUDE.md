@@ -11,7 +11,7 @@ PDF book reader: users upload PDFs, read them in-browser, and sync progress, boo
 ## Working rules (from the project owner)
 
 - One phase at a time, on its own branch (`phase-N-<name>`). Before coding a phase, propose the file structure and DB changes. After a phase, stop, summarize, list decisions, and wait for approval; the branch is merged to `main` only after approval.
-- Ask before adding any dependency not already in the agreed stack: Next.js, Auth.js v5 + `@auth/drizzle-adapter`, Drizzle + `@neondatabase/serverless`, AWS SDK v3 (for R2), `pdfjs-dist` (or react-pdf, propose first), Tailwind, Playwright.
+- Ask before adding any dependency not already in the agreed stack: Next.js, Auth.js v5 + `@auth/drizzle-adapter`, Drizzle + `@neondatabase/serverless`, AWS SDK v3 (for R2), `pdfjs-dist` (or react-pdf, propose first), Tailwind, Playwright, and the shadcn/ui set (`radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`, `tw-animate-css`).
 - TypeScript strict (plus `noUncheckedIndexedAccess`); no `any` unless unavoidable, with a comment explaining why. ESLint enforces `no-explicit-any` and `consistent-type-imports`.
 
 ## Commands
@@ -46,7 +46,7 @@ npm run r2:check       # verifies R2 creds, presigned PUT/GET, Range, and bucket
 src/
   app/          Next.js routes (App Router), globals.css, icon; _components/ = app shell (header, user menu, landing page)
   modules/      one folder per domain: auth, books, library, reader, annotations, stats
-  components/   shared UI (components/ui = primitives: dropdown-menu, skeleton, toast; plus error-screen, logo, …)
+  components/   shared UI (components/ui = shadcn/ui primitives plus our skeleton and toast; plus error-screen, logo, …)
   lib/          shared helpers, safe on client and server (action-result, text-rects, idb, pdfjs, storage-keys, public-env, auth-routes, …)
   server/       server-only infrastructure: auth (Auth.js), db (Drizzle client + schema), r2, env
   proxy.ts      must sit next to app/ (inside src)
@@ -57,6 +57,16 @@ src/
 - Inside a module, files are grouped by role: `components/`, `hooks/`, `lib/` (pure logic and client helpers; unit tests live next to it), `actions/` (server actions), `server/` (server-only), plus `types.ts` / `schemas.ts`. Imports within a module are relative.
 - Route files in `src/app` stay thin: they import page components from the module's entry point (e.g. `app/library/page.tsx` → `LibraryPage` from `@/modules/library/server`, `loading.tsx` → `LibraryLoading` from `@/modules/library`).
 - Module map: **auth** (sign-in/out, user avatar, sign-in page) · **books** (book data, card/cover, upload, delete, read URL, cover route) · **library** (shelves, membership, library filter/sidebar/grid/page) · **reader** (pdf viewer, virtualization, contents, in-book search, reading tracker/progress, reader page) · **annotations** (bookmarks, highlights, notes, export, highlights page) · **stats** (stats maths, chart, stats page).
+
+### UI kit (`src/components/ui`, shadcn/ui)
+
+- Components are **shadcn/ui** (new-york style, Radix primitives via the `radix-ui` package, icons from `lucide-react`), copied into `src/components/ui` and owned by us. They were tuned to keep the app's original look: buttons and inputs `rounded-lg`; menus `rounded-xl p-2 shadow-lg` with `px-3` items and the subtle `bg-muted` hover; `outline` button = `border-input` + `hover:bg-muted`. Keep those when adding or updating components. `cn()` lives in `src/lib/utils.ts`; config in `components.json`.
+- **Tokens** (`src/app/globals.css`): shadcn's semantic names, all derived from `--background`/`--foreground` (translucent ones such as `muted`, `accent`, `border`, `input`, `ring`, `muted-foreground` are foreground mixed with transparent, i.e. exactly the old `foreground/N` classes). Use `text-muted-foreground`, `bg-muted`, `bg-accent`, `border-border`, `border-input`, `text-destructive`, `bg-primary text-primary-foreground` instead of raw `foreground/N` or red/neutral colours. `accent` is the **hover surface**; the indigo brand gradient is `brand` / `brand-2`.
+- **Dark mode follows the OS** (`prefers-color-scheme`, which is also what Tailwind's `dark:` uses). There is no `.dark` class and no theme toggle; don't add shadcn's `@custom-variant dark` without adding a toggle (it would break every `dark:` utility).
+- `npx shadcn@latest add <name>` works, but **check its output**: it wrote `import { cn } from "cn"` and installed an unrelated npm package `cn`. Fix imports to `@/lib/utils`, `npm uninstall cn`, run Prettier, and re-apply the look tweaks above if a file was overwritten. Our own `skeleton.tsx` and `toast.tsx` must not be replaced by shadcn's.
+- **Menus that open dialogs:** a Radix menu unmounts its content when it closes, so a dialog opened from a menu item must live outside the menu and be controlled (`open`/`onOpenChange`), as in `library/components/book-menu.tsx` + `books/components/delete-book-dialog.tsx`. Menu items that swap the row for a form pass `onCloseAutoFocus={(e) => e.preventDefault()}` so focus isn't pulled back to a trigger that no longer exists (`shelf-item.tsx`).
+- The header's user menu is a shadcn `DropdownMenu` in a small client component (`app/_components/user-menu-dropdown.tsx`); the server `UserMenu` reads the session and passes plain props. Sign out calls `signOutAction` (exported from `@/modules/auth`) from the item's `onSelect`.
+- Deliberately custom (not shadcn): the reader sidebar's docked/overlay frame (its tabs are shadcn `Tabs` with `forceMount` + `data-[state=inactive]:hidden` so every panel keeps its state), the contents tree, highlight colour swatches, the highlight popover and selection bar (positioned at the selection), toasts, and the stats chart.
 
 ### Auth (`src/server/auth/`)
 
@@ -83,7 +93,7 @@ src/
 
 - **Shelf switching and search are client-side.** The page loads shelves + _all_ the user's books once (`getUserShelves` ‖ `getLibraryBooks`, one wall-clock round trip; each Neon HTTP query costs ~100+ ms, so never chain queries serially on a navigation path). `LibraryView` (client) holds `shelfId`/`q` state and filters in memory with `filterBooks()` (`modules/library/lib`, case-insensitive substring on title/author); sidebar links intercept plain clicks. The view is mirrored into the URL (`/library?shelf=<id>&q=<text>`, `libraryHref()`) with `history.replaceState` only, so reload/links work but shelf clicks make no server request (and add no history entries). The page still validates `?shelf` against the user's shelves for the initial state.
 - Status shelves (`kind` = reading / want_to_read / finished) are **mutually exclusive per book**; `setBookShelf` enforces this inside `db.batch([...])` (the Neon HTTP driver has no `transaction()`, but `batch` is atomic). Custom shelves are free-form. System shelves can be renamed, not deleted (`deleteShelf` filters `kind IS NULL`).
-- `BookCard` (`modules/books`) is display-only and receives actions via a `menu` slot, so books never depends on library (library composes the delete button and shelves checklist into it). `components/ui/dropdown-menu.tsx` is the shared click-to-open menu.
+- `BookCard` (`modules/books`) is display-only and receives actions via a `menu` slot, so books never depends on library (library composes it in `BookMenu`: shelves checklist, highlights link, delete). Deleting a book asks for confirmation in `DeleteBookDialog`.
 - `reading_progress` exists but is only read (left join) until Phase 5 starts writing it.
 
 ### Reader (`modules/reader`, route `app/read/[bookId]`)

@@ -3,6 +3,8 @@
 // Replaces the root layout when it fails, so it brings its own <html>, <body> and styles.
 import "./globals.css";
 
+import { Button } from "@/components/ui/button";
+
 export default function GlobalError({
   retry,
 }: {
@@ -18,13 +20,9 @@ export default function GlobalError({
         <p className="max-w-md text-foreground/70">
           The app hit an unexpected problem. Trying again usually fixes it.
         </p>
-        <button
-          type="button"
-          onClick={() => retry()}
-          className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90"
-        >
+        <Button type="button" onClick={() => retry()}>
           Try again
-        </button>
+        </Button>
       </body>
     </html>
   );

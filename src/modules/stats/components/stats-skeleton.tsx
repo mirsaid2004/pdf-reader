@@ -7,7 +7,7 @@ export function StatsSkeleton() {
         {Array.from({ length: 4 }, (_, i) => (
           <div
             key={i}
-            className="flex flex-col gap-2 rounded-2xl border border-foreground/10 p-4"
+            className="flex flex-col gap-2 rounded-2xl border border-border p-4"
           >
             <Skeleton className="h-4 w-2/3" />
             <Skeleton className="h-8 w-1/2" />

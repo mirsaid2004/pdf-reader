@@ -42,7 +42,7 @@ export function PagesPerDayChart({ days }: { days: Day[] }) {
   const last = days.length - 1;
 
   return (
-    <figure className="viz-root rounded-2xl border border-foreground/10 bg-(--viz-surface) p-4 text-(--viz-text-secondary)">
+    <figure className="viz-root rounded-2xl border border-border bg-(--viz-surface) p-4 text-(--viz-text-secondary)">
       <figcaption className="mb-4 text-sm font-medium text-(--viz-text-primary)">
         Pages read per day · last {days.length} days
       </figcaption>
@@ -108,7 +108,7 @@ export function PagesPerDayChart({ days }: { days: Day[] }) {
                   )}
                   <span
                     role="tooltip"
-                    className={`pointer-events-none absolute z-10 hidden rounded-lg border border-foreground/15 bg-(--viz-surface) px-2 py-1 text-xs whitespace-nowrap text-(--viz-text-primary) shadow-md group-hover:block group-focus-visible:block ${tooltipSide}`}
+                    className={`pointer-events-none absolute z-10 hidden rounded-lg border border-input bg-(--viz-surface) px-2 py-1 text-xs whitespace-nowrap text-(--viz-text-primary) shadow-md group-hover:block group-focus-visible:block ${tooltipSide}`}
                     style={{
                       bottom: `calc(${percent}% + ${index === peakIndex ? 26 : 10}px)`,
                     }}

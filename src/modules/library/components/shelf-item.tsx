@@ -3,7 +3,16 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
-import { DropdownMenu } from "@/components/ui/dropdown-menu";
+import { EllipsisIcon } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 
 import { deleteShelf, renameShelf } from "../actions/shelves";
@@ -48,7 +57,7 @@ export function ShelfItem({ shelf, active, q, onSelect }: ShelfItemProps) {
           });
         }}
       >
-        <input
+        <Input
           name="name"
           defaultValue={shelf.name}
           autoFocus
@@ -57,26 +66,24 @@ export function ShelfItem({ shelf, active, q, onSelect }: ShelfItemProps) {
           aria-label={`Rename ${shelf.name}`}
           disabled={pending}
           onKeyDown={(event) => event.key === "Escape" && backToView()}
-          className="rounded-lg border border-foreground/15 bg-transparent px-3 py-1.5 text-sm outline-none focus:border-foreground/40"
+          className="h-8 md:text-sm"
         />
         <div className="flex gap-2 text-xs">
-          <button
-            type="submit"
-            disabled={pending}
-            className="rounded bg-foreground px-2 py-1 font-medium text-background disabled:opacity-50"
-          >
+          <Button type="submit" size="xs" disabled={pending}>
             Save
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="link"
+            size="xs"
             onClick={backToView}
-            className="px-2 py-1 text-foreground/60 hover:underline"
+            className="text-muted-foreground"
           >
             Cancel
-          </button>
+          </Button>
         </div>
         {error && (
-          <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+          <p role="alert" className="text-xs text-destructive">
             {error}
           </p>
         )}
@@ -86,11 +93,13 @@ export function ShelfItem({ shelf, active, q, onSelect }: ShelfItemProps) {
 
   if (mode === "confirm-delete") {
     return (
-      <div className="flex flex-col gap-1 rounded-lg border border-red-500/30 p-2 text-xs">
+      <div className="flex flex-col gap-1 rounded-lg border border-destructive/30 p-2 text-xs">
         <p>Delete “{shelf.name}”? Its books stay in your library.</p>
         <div className="flex gap-2">
-          <button
+          <Button
             type="button"
+            variant="destructive"
+            size="xs"
             disabled={pending}
             onClick={() =>
               startTransition(async () => {
@@ -112,17 +121,18 @@ export function ShelfItem({ shelf, active, q, onSelect }: ShelfItemProps) {
                 backToView();
               })
             }
-            className="rounded bg-red-600 px-2 py-1 font-medium text-white disabled:opacity-50"
           >
             {pending ? "Deleting…" : "Delete"}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="link"
+            size="xs"
             onClick={backToView}
-            className="px-2 py-1 text-foreground/60 hover:underline"
+            className="text-muted-foreground"
           >
             Cancel
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -130,7 +140,7 @@ export function ShelfItem({ shelf, active, q, onSelect }: ShelfItemProps) {
 
   return (
     <div
-      className={`flex items-center rounded-lg ${active ? "bg-foreground/10 font-medium" : "hover:bg-foreground/5"}`}
+      className={`flex items-center rounded-lg ${active ? "bg-accent font-medium" : "hover:bg-muted"}`}
     >
       <Link
         href={libraryHref({ shelf: shelf.id, q })}
@@ -145,29 +155,33 @@ export function ShelfItem({ shelf, active, q, onSelect }: ShelfItemProps) {
         className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-1.5 text-sm"
       >
         <span className="truncate">{shelf.name}</span>
-        <span className="text-xs text-foreground/60">{shelf.bookCount}</span>
+        <span className="text-xs text-muted-foreground">{shelf.bookCount}</span>
       </Link>
-      <DropdownMenu
-        label={`Options for ${shelf.name}`}
-        align="left"
-        triggerClassName="mr-1 flex size-6 items-center justify-center rounded text-foreground/60 hover:bg-foreground/10"
-      >
-        <button
-          type="button"
-          onClick={() => setMode("rename")}
-          className="block w-full rounded-lg px-3 py-1.5 text-left hover:bg-foreground/5"
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label={`Options for ${shelf.name}`}
+          className="mr-1 flex size-6 items-center justify-center rounded text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Rename
-        </button>
-        {shelf.kind === null && (
-          <button
-            type="button"
-            onClick={() => setMode("confirm-delete")}
-            className="block w-full rounded-lg px-3 py-1.5 text-left text-red-600 hover:bg-foreground/5"
-          >
-            Delete…
-          </button>
-        )}
+          <EllipsisIcon className="size-4" aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="start"
+          className="w-48"
+          // Both actions swap this row for a form; don't pull focus back to the (gone) trigger.
+          onCloseAutoFocus={(event) => event.preventDefault()}
+        >
+          <DropdownMenuItem onSelect={() => setMode("rename")}>
+            Rename
+          </DropdownMenuItem>
+          {shelf.kind === null && (
+            <DropdownMenuItem
+              variant="destructive"
+              onSelect={() => setMode("confirm-delete")}
+            >
+              Delete…
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
       </DropdownMenu>
     </div>
   );

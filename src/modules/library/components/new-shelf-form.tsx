@@ -2,6 +2,9 @@
 
 import { useState, useTransition } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
 import { createShelf } from "../actions/shelves";
 
 export function NewShelfForm({
@@ -15,13 +18,15 @@ export function NewShelfForm({
 
   if (!open) {
     return (
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="sm"
         onClick={() => setOpen(true)}
-        className="rounded-lg px-3 py-1.5 text-left text-sm text-foreground/70 hover:bg-foreground/5"
+        className="justify-start font-normal text-foreground/70 hover:bg-muted"
       >
         + New shelf
-      </button>
+      </Button>
     );
   }
 
@@ -42,7 +47,7 @@ export function NewShelfForm({
         });
       }}
     >
-      <input
+      <Input
         name="name"
         autoFocus
         required
@@ -56,29 +61,27 @@ export function NewShelfForm({
             setError(null);
           }
         }}
-        className="rounded-lg border border-foreground/15 bg-transparent px-3 py-1.5 text-sm outline-none focus:border-foreground/40"
+        className="h-8 md:text-sm"
       />
       <div className="flex gap-2 text-xs">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded bg-foreground px-2 py-1 font-medium text-background disabled:opacity-50"
-        >
+        <Button type="submit" size="xs" disabled={pending}>
           {pending ? "Creating…" : "Create"}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="link"
+          size="xs"
           onClick={() => {
             setOpen(false);
             setError(null);
           }}
-          className="px-2 py-1 text-foreground/60 hover:underline"
+          className="text-muted-foreground"
         >
           Cancel
-        </button>
+        </Button>
       </div>
       {error && (
-        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="text-xs text-destructive">
           {error}
         </p>
       )}

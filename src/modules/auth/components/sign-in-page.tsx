@@ -43,10 +43,10 @@ export function SignInPage({
 }) {
   return (
     <main className="flex flex-1 items-center justify-center p-4">
-      <div className="flex w-full max-w-sm flex-col gap-6 rounded-2xl border border-foreground/10 p-8">
+      <div className="flex w-full max-w-sm flex-col gap-6 rounded-2xl border border-border p-8">
         <div className="text-center">
           <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
-          <p className="mt-1 text-sm text-foreground/60">
+          <p className="mt-1 text-sm text-muted-foreground">
             Your books, progress, and highlights — on every device.
           </p>
         </div>

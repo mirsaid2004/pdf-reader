@@ -1,10 +1,7 @@
-import Link from "next/link";
-
-import { DropdownMenu } from "@/components/ui/dropdown-menu";
-import { DeleteBookButton, BookCard, type LibraryBook } from "@/modules/books";
+import { BookCard, type LibraryBook } from "@/modules/books";
 
 import type { Shelf } from "../types";
-import { BookShelvesChecklist } from "./book-shelves-checklist";
+import { BookMenu } from "./book-menu";
 
 export function BookGrid({
   books,
@@ -19,24 +16,7 @@ export function BookGrid({
         <li key={book.id}>
           <BookCard
             book={book}
-            menu={
-              <DropdownMenu label={`Options for ${book.title}`}>
-                <BookShelvesChecklist
-                  bookId={book.id}
-                  shelves={shelves}
-                  initialShelfIds={book.shelfIds}
-                />
-                <Link
-                  href={`/books/${book.id}/highlights`}
-                  className="mt-1 block rounded-lg px-3 py-1.5 hover:bg-foreground/5"
-                >
-                  My highlights
-                </Link>
-                <div className="mt-1 border-t border-foreground/10 px-3 pt-2">
-                  <DeleteBookButton bookId={book.id} title={book.title} />
-                </div>
-              </DropdownMenu>
-            }
+            menu={<BookMenu book={book} shelves={shelves} />}
           />
         </li>
       ))}

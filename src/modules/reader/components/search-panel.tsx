@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+import { Input } from "@/components/ui/input";
+
 import type { BookSearch } from "../hooks/use-book-search";
 import { MIN_QUERY_LENGTH } from "../lib/search/fold";
 
@@ -72,8 +74,8 @@ export function SearchPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-col gap-2 border-b border-foreground/10 p-3">
-        <input
+      <div className="flex flex-col gap-2 border-b border-border p-3">
+        <Input
           ref={inputRef}
           type="search"
           value={query}
@@ -91,7 +93,7 @@ export function SearchPanel({
           }}
           placeholder="Search in this book"
           aria-label="Search in this book"
-          className="w-full rounded-lg border border-foreground/15 bg-transparent px-3 py-2 text-sm outline-none focus:border-foreground/40"
+          className="md:text-sm"
         />
 
         {(status.kind === "indexing" ||
@@ -105,7 +107,7 @@ export function SearchPanel({
                 aria-valuemin={0}
                 aria-valuemax={status.total}
                 aria-valuenow={status.done}
-                className="h-1.5 overflow-hidden rounded-full bg-foreground/10"
+                className="h-1.5 overflow-hidden rounded-full bg-accent"
               >
                 <div
                   className="h-full bg-foreground/60"
@@ -115,7 +117,7 @@ export function SearchPanel({
                 />
               </div>
             )}
-            <div className="flex items-center justify-between text-xs text-foreground/60">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>
                 {status.kind === "loading" && "Preparing…"}
                 {status.kind === "indexing" &&
@@ -145,7 +147,7 @@ export function SearchPanel({
           </div>
         )}
         {status.kind === "error" && (
-          <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+          <p role="alert" className="text-xs text-destructive">
             Couldn’t read the whole book.{" "}
             <button
               type="button"
@@ -157,7 +159,7 @@ export function SearchPanel({
           </p>
         )}
 
-        <p className="min-h-4 text-xs text-foreground/60" aria-live="polite">
+        <p className="min-h-4 text-xs text-muted-foreground" aria-live="polite">
           {summary ??
             (query.trim()
               ? `Type at least ${MIN_QUERY_LENGTH} letters.`
@@ -173,9 +175,9 @@ export function SearchPanel({
               type="button"
               aria-current={position === activeIndex ? "true" : undefined}
               onClick={() => search.goToHit(position)}
-              className={`flex w-full gap-3 px-3 py-2 text-left text-sm hover:bg-foreground/5 ${position === activeIndex ? "bg-foreground/10" : ""}`}
+              className={`flex w-full gap-3 px-3 py-2 text-left text-sm hover:bg-muted ${position === activeIndex ? "bg-accent" : ""}`}
             >
-              <span className="w-10 shrink-0 text-xs text-foreground/60 tabular-nums">
+              <span className="w-10 shrink-0 text-xs text-muted-foreground tabular-nums">
                 p. {hit.page}
               </span>
               <span className="min-w-0 text-foreground/80">

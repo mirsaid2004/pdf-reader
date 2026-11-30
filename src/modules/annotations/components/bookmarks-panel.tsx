@@ -1,6 +1,9 @@
 "use client";
 
+import { XIcon } from "lucide-react";
 import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
 
 import type { BookmarksState } from "../hooks/use-bookmarks";
 
@@ -20,7 +23,7 @@ export function BookmarksPanel({
   return (
     <div className="flex flex-col">
       {items.length === 0 ? (
-        <p className="p-4 text-sm text-foreground/60">
+        <p className="p-4 text-sm text-muted-foreground">
           No bookmarks yet. Press{" "}
           <kbd className="rounded border border-foreground/20 px-1 text-xs">
             b
@@ -59,16 +62,18 @@ function BookmarkRow(props: {
 
   return (
     <li
-      className={`flex items-center gap-1 px-2 py-1 ${current ? "bg-foreground/10" : ""}`}
+      className={`flex items-center gap-1 px-2 py-1 ${current ? "bg-accent" : ""}`}
     >
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="sm"
         onClick={onGo}
-        className="w-14 shrink-0 rounded px-1 py-1.5 text-left text-sm font-medium tabular-nums hover:bg-foreground/10"
+        className="w-14 shrink-0 justify-start px-1 tabular-nums"
         aria-label={`Go to page ${page}`}
       >
         p. {page}
-      </button>
+      </Button>
       <input
         value={draft ?? label ?? ""}
         placeholder="Add a label"
@@ -86,16 +91,18 @@ function BookmarkRow(props: {
             event.currentTarget.blur();
           }
         }}
-        className="min-w-0 flex-1 rounded border border-transparent bg-transparent px-2 py-1 text-sm outline-none placeholder:text-foreground/40 hover:border-foreground/15 focus:border-foreground/40"
+        className="min-w-0 flex-1 rounded border border-transparent bg-transparent px-2 py-1 text-sm outline-none placeholder:text-foreground/40 hover:border-input focus:border-ring"
       />
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-sm"
         onClick={onRemove}
         aria-label={`Remove the bookmark on page ${page}`}
-        className="flex size-7 shrink-0 items-center justify-center rounded text-foreground/60 hover:bg-foreground/10 hover:text-red-600"
+        className="size-7 text-muted-foreground hover:text-destructive"
       >
-        <span aria-hidden>×</span>
-      </button>
+        <XIcon aria-hidden />
+      </Button>
     </li>
   );
 }

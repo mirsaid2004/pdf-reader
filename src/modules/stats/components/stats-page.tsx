@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { RefreshWhenStale } from "@/components/refresh-when-stale";
+import { buttonVariants } from "@/components/ui/button";
 import { serverNow } from "@/lib/server-time";
 import { requireUser } from "@/server/auth";
 
@@ -22,12 +23,12 @@ function StatTile({
   hint?: string;
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-2xl border border-foreground/10 p-4">
-      <dt className="text-sm text-foreground/60">{label}</dt>
+    <div className="flex flex-col gap-1 rounded-2xl border border-border p-4">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="text-3xl font-semibold tracking-tight tabular-nums">
         {value}
       </dd>
-      {hint && <p className="text-xs text-foreground/60">{hint}</p>}
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -48,14 +49,11 @@ async function StatsContent() {
       {stats.sessionCount === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-foreground/20 px-6 py-16 text-center">
           <p className="text-lg font-medium">No reading recorded yet</p>
-          <p className="max-w-sm text-sm text-foreground/60">
+          <p className="max-w-sm text-sm text-muted-foreground">
             Open a book and read for a few seconds, and your time, pages and
             streak show up here.
           </p>
-          <Link
-            href="/library"
-            className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background"
-          >
+          <Link href="/library" className={buttonVariants()}>
             Go to your library
           </Link>
         </div>
@@ -82,7 +80,7 @@ async function StatsContent() {
             />
           </dl>
           <PagesPerDayChart days={stats.days} />
-          <p className="text-xs text-foreground/60">
+          <p className="text-xs text-muted-foreground">
             Days are in your time zone ({stats.timeZone}).
           </p>
         </>

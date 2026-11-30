@@ -15,13 +15,13 @@ export function BookCover({
   hasCover,
   className,
 }: BookCoverProps) {
-  const base = `relative aspect-[3/4] overflow-hidden rounded-md bg-foreground/5 ${className ?? ""}`;
+  const base = `relative aspect-[3/4] overflow-hidden rounded-md bg-muted ${className ?? ""}`;
   if (!hasCover) {
     return (
       <div
         className={`${base} flex items-center justify-center p-3 text-center`}
       >
-        <span className="line-clamp-4 text-sm font-medium text-foreground/60">
+        <span className="line-clamp-4 text-sm font-medium text-muted-foreground">
           {title}
         </span>
       </div>

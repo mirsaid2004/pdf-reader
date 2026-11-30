@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { buttonVariants } from "@/components/ui/button";
+
 export default function NotFound() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
@@ -7,10 +9,7 @@ export default function NotFound() {
       <p className="max-w-md text-foreground/70">
         That page doesn’t exist, or it was moved.
       </p>
-      <Link
-        href="/library"
-        className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90"
-      >
+      <Link href="/library" className={buttonVariants()}>
         Go to your library
       </Link>
     </main>

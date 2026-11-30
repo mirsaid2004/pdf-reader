@@ -30,7 +30,7 @@ export function UserAvatar({ name, image, size = 32 }: UserAvatarProps) {
     <span
       aria-hidden
       style={{ width: size, height: size }}
-      className="inline-flex items-center justify-center rounded-full bg-foreground/10 text-xs font-medium"
+      className="inline-flex items-center justify-center rounded-full bg-accent text-xs font-medium"
     >
       {initials(name)}
     </span>

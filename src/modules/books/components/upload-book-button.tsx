@@ -1,12 +1,20 @@
 "use client";
 
-import { useRef } from "react";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 import { useUploadBook } from "../hooks/use-upload-book";
 import { UploadBookPanel } from "./upload-book-panel";
 
 export function UploadBookButton({ label = "Upload PDF" }: { label?: string }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   const upload = useUploadBook();
   const busy =
     upload.state.status === "uploading" || upload.state.status === "finalizing";
@@ -14,43 +22,38 @@ export function UploadBookButton({ label = "Upload PDF" }: { label?: string }) {
   const close = () => {
     // Closing always resets; mid-upload this aborts the in-flight PUTs.
     upload.reset();
-    dialogRef.current?.close();
+    setOpen(false);
   };
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => dialogRef.current?.showModal()}
-        className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90"
+    <Dialog
+      open={open}
+      onOpenChange={(next) => (next ? setOpen(true) : close())}
+    >
+      <DialogTrigger asChild>
+        <Button type="button">{label}</Button>
+      </DialogTrigger>
+      <DialogContent
+        showCloseButton={false}
+        aria-describedby={undefined}
+        className="gap-0 rounded-2xl p-0 shadow-xl sm:max-w-lg"
       >
-        {label}
-      </button>
-      <dialog
-        ref={dialogRef}
-        onCancel={(event) => {
-          event.preventDefault();
-          close();
-        }}
-        aria-labelledby="upload-book-title"
-        className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl border border-foreground/10 bg-background p-0 text-foreground shadow-xl backdrop:bg-black/50"
-      >
-        <div className="flex items-center justify-between border-b border-foreground/10 px-5 py-3">
-          <h2 id="upload-book-title" className="font-semibold">
-            Upload a book
-          </h2>
-          <button
+        <div className="flex items-center justify-between border-b px-5 py-3">
+          <DialogTitle className="text-base">Upload a book</DialogTitle>
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={close}
-            className="rounded-md px-2 py-1 text-sm text-foreground/60 hover:bg-foreground/5"
+            className="font-normal text-muted-foreground hover:bg-muted"
           >
             {busy ? "Cancel upload" : "Close"}
-          </button>
+          </Button>
         </div>
         <div className="p-5">
           <UploadBookPanel {...upload} onClose={close} />
         </div>
-      </dialog>
-    </>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { useStaleOnMount } from "@/lib/use-stale-on-mount";
 import type {
   Bookmark,
@@ -103,19 +104,12 @@ export function PdfReader({
             {state.message}
           </p>
           <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={retry}
-              className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background"
-            >
+            <Button type="button" onClick={retry}>
               Try again
-            </button>
-            <Link
-              href="/library"
-              className="rounded-lg border border-foreground/15 px-4 py-2 text-sm"
-            >
-              Back to library
-            </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/library">Back to library</Link>
+            </Button>
           </div>
         </>
       )}

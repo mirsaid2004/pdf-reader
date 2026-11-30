@@ -237,9 +237,7 @@ export const PageView = memo(function PageView({
               <div
                 key={`${highlight.id}-${index}`}
                 className={`absolute rounded-[2px] ${HIGHLIGHT_STYLES[highlight.color].overlay} ${
-                  highlight.note
-                    ? "border-b-2 border-dotted border-foreground/40"
-                    : ""
+                  highlight.note ? "border-b-2 border-dotted border-ring" : ""
                 }`}
                 style={{
                   left: `${rect.x * 100}%`,

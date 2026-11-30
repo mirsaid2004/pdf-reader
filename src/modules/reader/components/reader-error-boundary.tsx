@@ -3,6 +3,8 @@
 import { catchError, type ErrorInfo } from "next/error";
 import Link from "next/link";
 
+import { Button } from "@/components/ui/button";
+
 /**
  * Catches render errors inside the viewer and shows the message inside the
  * reader's own full-screen frame (the page and your place in the book are
@@ -23,19 +25,12 @@ export const ReaderErrorBoundary = catchError(function ReaderErrorFallback(
         saved.
       </p>
       <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => retry()}
-          className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background"
-        >
+        <Button type="button" onClick={() => retry()}>
           Try again
-        </button>
-        <Link
-          href="/library"
-          className="rounded-lg border border-foreground/15 px-4 py-2 text-sm"
-        >
-          Back to library
-        </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/library">Back to library</Link>
+        </Button>
       </div>
     </div>
   );

@@ -110,11 +110,11 @@ function ToastCard({
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className={`pointer-events-auto flex w-full max-w-sm animate-toast-in items-start gap-3 rounded-xl border border-l-4 border-foreground/10 bg-background px-3 py-2.5 text-foreground shadow-lg motion-reduce:animate-none ${style.accent}`}
+      className={`pointer-events-auto flex w-full max-w-sm animate-toast-in items-start gap-3 rounded-xl border border-l-4 border-border bg-background px-3 py-2.5 text-foreground shadow-lg motion-reduce:animate-none ${style.accent}`}
     >
       <span
         aria-hidden
-        className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-foreground/10 text-xs font-bold"
+        className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold"
       >
         {style.icon}
       </span>
@@ -131,7 +131,7 @@ function ToastCard({
         type="button"
         onClick={() => onDismiss(item.id)}
         aria-label="Dismiss notification"
-        className="flex size-6 shrink-0 items-center justify-center rounded text-foreground/60 hover:bg-foreground/10 hover:text-foreground"
+        className="flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
       >
         <span aria-hidden>×</span>
       </button>

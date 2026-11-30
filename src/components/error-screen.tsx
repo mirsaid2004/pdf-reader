@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect } from "react";
 
+import { Button } from "./ui/button";
+
 type ErrorScreenProps = {
   /** What Next passes to `error.tsx` (any thrown value). */
   error: unknown;
@@ -41,22 +43,15 @@ export function ErrorScreen({
       <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
       <p className="max-w-md text-foreground/70">{description}</p>
       {digest && (
-        <p className="text-xs text-foreground/60">Reference: {digest}</p>
+        <p className="text-xs text-muted-foreground">Reference: {digest}</p>
       )}
       <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => retry()}
-          className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90"
-        >
+        <Button type="button" onClick={() => retry()}>
           Try again
-        </button>
-        <Link
-          href={backHref}
-          className="rounded-lg border border-foreground/15 px-4 py-2 text-sm hover:bg-foreground/5"
-        >
-          {backLabel}
-        </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href={backHref}>{backLabel}</Link>
+        </Button>
       </div>
     </main>
   );

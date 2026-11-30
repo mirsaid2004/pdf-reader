@@ -3,6 +3,9 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { publicEnv } from "@/lib/public-env";
 
 import type { useUploadBook } from "../hooks/use-upload-book";
@@ -44,14 +47,14 @@ export function UploadBookPanel({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
-            className="h-2 overflow-hidden rounded-full bg-foreground/10"
+            className="h-2 overflow-hidden rounded-full bg-accent"
           >
             <div
-              className="h-full bg-foreground transition-[width] duration-200"
+              className="h-full bg-primary transition-[width] duration-200"
               style={{ width: `${percent}%` }}
             />
           </div>
-          <p className="text-xs text-foreground/60">
+          <p className="text-xs text-muted-foreground">
             {percent}% · {formatFileSize(state.loaded)} of{" "}
             {formatFileSize(state.total)}
           </p>
@@ -76,7 +79,7 @@ export function UploadBookPanel({
     case "error":
       return (
         <div className="flex flex-col gap-4">
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          <p role="alert" className="text-sm text-destructive">
             {state.message}
           </p>
           <div className="flex gap-2">
@@ -119,12 +122,12 @@ function Dropzone({ onFile }: { onFile: (file: File) => void }) {
       }}
       className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-12 text-center transition-colors ${
         dragging
-          ? "border-foreground/60 bg-foreground/5"
-          : "border-foreground/20 hover:bg-foreground/5"
+          ? "border-foreground/60 bg-muted"
+          : "border-foreground/20 hover:bg-muted"
       }`}
     >
       <span className="font-medium">Drop a PDF here or click to choose</span>
-      <span className="text-xs text-foreground/60">
+      <span className="text-xs text-muted-foreground">
         Up to {formatFileSize(publicEnv.maxUploadBytes)}
       </span>
       <input
@@ -177,7 +180,7 @@ function DetailsForm({
             name="author"
             defaultValue={info.author ?? ""}
           />
-          <p className="text-xs text-foreground/60">
+          <p className="text-xs text-muted-foreground">
             {info.pageCount} pages · {formatFileSize(file.size)}
           </p>
         </div>
@@ -206,9 +209,7 @@ function CoverPreview({ blob }: { blob: Blob | null }) {
   );
 
   if (!url) {
-    return (
-      <div className="aspect-[3/4] w-24 shrink-0 rounded-md bg-foreground/10" />
-    );
+    return <div className="aspect-[3/4] w-24 shrink-0 rounded-md bg-accent" />;
   }
   return (
     <Image
@@ -224,17 +225,23 @@ function CoverPreview({ blob }: { blob: Blob | null }) {
 
 function Field({
   label,
+  name,
   ...input
-}: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+}: { label: string; name: string } & React.ComponentProps<typeof Input>) {
+  const id = `upload-${name}`;
   return (
-    <label className="flex flex-col gap-1 text-sm">
-      <span className="text-foreground/70">{label}</span>
-      <input
+    <div className="flex flex-col gap-1">
+      <Label htmlFor={id} className="font-normal text-foreground/70">
+        {label}
+      </Label>
+      <Input
+        id={id}
+        name={name}
         {...input}
         maxLength={300}
-        className="rounded-lg border border-foreground/15 bg-transparent px-3 py-1.5 outline-none focus:border-foreground/40"
+        className="h-8 md:text-sm"
       />
-    </label>
+    </div>
   );
 }
 
@@ -247,22 +254,10 @@ function Status({ text }: { text: string }) {
   );
 }
 
-function PrimaryButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button
-      type="button"
-      {...props}
-      className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50"
-    />
-  );
+function PrimaryButton(props: React.ComponentProps<typeof Button>) {
+  return <Button type="button" {...props} />;
 }
 
-function SecondaryButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button
-      type="button"
-      {...props}
-      className="rounded-lg border border-foreground/15 px-4 py-2 text-sm hover:bg-foreground/5"
-    />
-  );
+function SecondaryButton(props: React.ComponentProps<typeof Button>) {
+  return <Button type="button" variant="outline" {...props} />;
 }

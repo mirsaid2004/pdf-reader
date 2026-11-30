@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { buttonVariants } from "@/components/ui/button";
 import { serverNow } from "@/lib/server-time";
 import { getBookmarks, getHighlights } from "@/modules/annotations/server";
 import { bookIdSchema } from "@/modules/books";
@@ -89,13 +90,10 @@ export function ReaderNotFound() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
       <h1 className="text-2xl font-semibold">Book not found</h1>
-      <p className="max-w-sm text-foreground/60">
+      <p className="max-w-sm text-muted-foreground">
         It may have been deleted, or it isn’t in your library.
       </p>
-      <Link
-        href="/library"
-        className="rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background"
-      >
+      <Link href="/library" className={buttonVariants()}>
         Back to library
       </Link>
     </main>

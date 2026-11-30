@@ -71,31 +71,33 @@ What changed:
 
 The cleanups planned as follow-ups (H4: splitting big files, renaming leftovers) are not part of this move.
 
-## H3. UI kit and design tokens **(decide)**
+## H3. UI kit and design tokens: done on `phase-11-ui-kit` (awaiting approval)
 
-### Recommended: shadcn/ui
+**Decisions:** shadcn/ui; keep our own toasts (no `sonner`); dark mode stays OS-based (no `next-themes` toggle for
+now); like-for-like look, no visual refresh. Added: `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`,
+`lucide-react`, `tw-animate-css` (dev).
 
-Not an npm component library: its components are copied into `src/components/ui` and owned by us, built on Radix
-primitives (accessible dialogs, menus, focus handling) and Tailwind 4, which we already use.
+What changed:
 
-- **Replaces:** the hand-made dropdown menu, the 2 dialogs, the reader drawer (`Sheet`), sidebar tabs (`Tabs`),
-  tooltips, and raw buttons (`Button` with variants). Toasts: keep ours or switch to `sonner` (shadcn's default).
-- **Tokens:** adopt shadcn's semantic set (`muted-foreground`, `border`, `card`, `popover`, `primary`, `destructive`,
-  `ring`…) mapped from the current colours, so `text-foreground/60` becomes `text-muted-foreground`, etc.
-- **Dark mode toggle** (optional): class-based theme with `next-themes`, system as default.
-- **Icons:** `lucide-react` replaces the few inline SVGs.
-- **Dependencies to approve:** `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`;
-  optionally `sonner`, `next-themes`. Dev: the `shadcn` CLI via `npx`, not installed.
+- **Tokens** in `globals.css` use shadcn's names but are derived from the existing `--background`/`--foreground`, so
+  colours are unchanged. ~150 opacity classes (`text-foreground/60`, `bg-foreground/5`, `border-foreground/15`, …)
+  became `text-muted-foreground`, `bg-muted`, `border-input`, etc. The old brand `accent` is now `brand` (shadcn's
+  `accent` is the hover surface).
+- **Primitives** in `components/ui`: button, input, label, textarea, dropdown-menu, dialog, alert-dialog,
+  tabs, tuned to the old look (radius, menu padding, hover colour). The hand-made dropdown is gone.
+- **Migrated:** header links and user menu (Radix `DropdownMenu`, was a native `popover` pinned to the viewport corner), error screens, sign-in buttons, library sidebar (shelf menu, rename/new shelf
+  forms, search), book card menu (Radix menu with checkbox items), upload dialog (Radix `Dialog` instead of native
+  `<dialog>`), reader toolbar (ghost icon buttons with lucide icons), reader sidebar tabs (Radix `Tabs`, panels kept
+  mounted), search input, bookmarks/highlights panels, highlight popover and selection bar buttons, page-level links.
+- **Behaviour changes (small, intended):** deleting a book now confirms in a dialog instead of inline text inside the
+  menu; menus and tabs gain full keyboard support (arrow keys, typeahead, focus return).
+- **Bug fixed on the way** (not UI): in-book search could stay on "Preparing…" forever when the reader opened with
+  the Search tab already selected (or was hidden and shown again): the hook's cleanup aborted the run but never let
+  `start()` run again. The cleanup now resets that flag and a stale timer.
 
-Alternatives considered: **Radix Themes** (styled, less control over look); **Mantine / MUI / Chakra** (own styling
-systems that sit badly with Tailwind and add weight); **HeroUI** (Tailwind-based, but a package we don't own).
-
-### Rollout
-
-1. Tokens + `Button`, `Dialog`, `DropdownMenu`, `Tooltip` first; migrate shared pieces.
-2. Then screen by screen: header → library (sidebar, cards, upload dialog) → reader toolbar/sidebar → stats →
-   highlights page. Reader canvas/text layer and the chart stay custom.
-3. Delete replaced `shared/ui` files as they go out of use.
+Not done (kept custom on purpose, see `CLAUDE.md` "UI kit"): reader drawer frame, contents tree,
+swatches, highlight popover positioning, toasts, chart. Possible follow-ups: `Sheet` for the narrow-screen reader
+drawer, `Tooltip` for toolbar icons (they use `title` today), a theme toggle.
 
 ## H4. Code-level cleanup
 
@@ -120,7 +122,7 @@ systems that sit badly with Tailwind and add weight); **HeroUI** (Tailwind-based
 | ---- | ----------------------------------------- | ---- | ------------------ |
 | H1   | CI + Playwright smoke tests + knip report | M    | test infra (DB/R2) |
 | H2   | Folder restructure (moves, then cleanups) | M    | done (before H1)   |
-| H3   | shadcn/ui + tokens, screen by screen      | L    | H2 (new paths)     |
+| H3   | shadcn/ui + tokens, screen by screen      | L    | done               |
 | H4   | Split large components, dead code         | M    | H2                 |
 | H5   | README + architecture doc                 | S    | H2                 |
 
@@ -129,9 +131,7 @@ H3 and H4 can overlap. Each step is its own branch and PR, approved before mergi
 ## Questions for the owner
 
 1. ~~**Structure:**~~ decided: Option 1 (Next-native + domain modules).
-2. **UI kit:** shadcn/ui, and which optional extras (`sonner`, `next-themes` dark-mode toggle)? _(Recommended: shadcn +
-   both.)_
+2. ~~**UI kit:**~~ decided: shadcn/ui; own toasts kept; no theme toggle for now.
 3. **Test infra:** can you create the Neon test branch and the test R2 bucket for E2E? (Same as ROADMAP question 1.)
 4. **Dependency updates:** Renovate/Dependabot, or manual?
-5. **Visual refresh:** is this a like-for-like migration, or also a chance to change the look (colours, typography,
-   spacing)? A refresh is easier to do during H3 than after.
+5. ~~**Visual refresh:**~~ decided: like-for-like for now.

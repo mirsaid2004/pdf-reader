@@ -61,7 +61,7 @@ export function TocPanel({
 
   if (flat.length === 0) {
     return (
-      <p className="p-4 text-sm text-foreground/60">
+      <p className="p-4 text-sm text-muted-foreground">
         This book has no table of contents. Use the page box in the toolbar, or
         search, to find your way around.
       </p>
@@ -77,7 +77,7 @@ export function TocPanel({
           <li
             key={item.id}
             data-current={current ? "true" : undefined}
-            className={`flex items-start ${current ? "bg-foreground/10" : ""}`}
+            className={`flex items-start ${current ? "bg-accent" : ""}`}
             style={{ paddingLeft: 8 + item.depth * 14 }}
           >
             {item.hasChildren ? (
@@ -88,7 +88,7 @@ export function TocPanel({
                 onClick={() =>
                   setOverrides((prev) => new Map(prev).set(item.id, !expanded))
                 }
-                className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded text-foreground/60 hover:bg-foreground/10"
+                className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-accent"
               >
                 <span aria-hidden>{expanded ? "▾" : "▸"}</span>
               </button>
@@ -96,7 +96,7 @@ export function TocPanel({
               <span className="size-6 shrink-0" aria-hidden />
             )}
             {item.page === null ? (
-              <span className="min-w-0 flex-1 py-1.5 pr-3 text-foreground/60">
+              <span className="min-w-0 flex-1 py-1.5 pr-3 text-muted-foreground">
                 {item.title}
               </span>
             ) : (
@@ -109,7 +109,7 @@ export function TocPanel({
                 <span className={`min-w-0 ${current ? "font-medium" : ""}`}>
                   {item.title}
                 </span>
-                <span className="shrink-0 text-xs text-foreground/60 tabular-nums">
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                   {item.page}
                 </span>
               </button>

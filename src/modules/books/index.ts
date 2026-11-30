@@ -2,7 +2,7 @@
 export { getBookReadUrl } from "./actions/get-read-url";
 export { BookCard } from "./components/book-card";
 export { BookCover, bookCoverUrl } from "./components/book-cover";
-export { DeleteBookButton } from "./components/delete-book-button";
+export { DeleteBookDialog } from "./components/delete-book-dialog";
 export { UploadBookButton } from "./components/upload-book-button";
 export { formatFileSize } from "./lib/format";
 export {

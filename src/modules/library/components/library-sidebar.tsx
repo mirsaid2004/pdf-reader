@@ -34,11 +34,11 @@ export function LibrarySidebar({
           onSelectShelf(null);
         }}
         className={`flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm ${
-          allActive ? "bg-foreground/10 font-medium" : "hover:bg-foreground/5"
+          allActive ? "bg-accent font-medium" : "hover:bg-muted"
         }`}
       >
         <span>All books</span>
-        <span className="text-xs text-foreground/60">{totalBooks}</span>
+        <span className="text-xs text-muted-foreground">{totalBooks}</span>
       </Link>
       {shelves.map((shelf) => (
         <ShelfItem

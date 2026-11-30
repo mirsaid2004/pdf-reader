@@ -91,7 +91,7 @@ export function LibraryView({
           <div className="flex items-center justify-between gap-4">
             <SearchBooks value={q} onChange={changeQuery} />
             <p
-              className="shrink-0 text-sm text-foreground/60"
+              className="shrink-0 text-sm text-muted-foreground"
               aria-live="polite"
             >
               {visible.length} {visible.length === 1 ? "book" : "books"}
@@ -102,7 +102,7 @@ export function LibraryView({
         {books.length === 0 ? (
           <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-foreground/20 px-6 py-16 text-center">
             <p className="text-lg font-medium">Your library is empty</p>
-            <p className="max-w-sm text-sm text-foreground/60">
+            <p className="max-w-sm text-sm text-muted-foreground">
               Upload a PDF to start reading. Your progress, bookmarks, and
               highlights sync across devices.
             </p>
@@ -118,7 +118,7 @@ export function LibraryView({
             ) : (
               <>
                 <p className="font-medium">“{activeShelf?.name}” is empty.</p>
-                <p className="max-w-sm text-sm text-foreground/60">
+                <p className="max-w-sm text-sm text-muted-foreground">
                   Open a book’s ⋯ menu and tick this shelf to add it.
                 </p>
               </>

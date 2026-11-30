@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+
 import { signInWithProvider } from "../actions/sign-in";
 import { AUTH_PROVIDERS } from "../lib/providers";
 import { ProviderIcon } from "./provider-icon";
@@ -9,13 +11,15 @@ export function SignInButtons({ callbackUrl }: { callbackUrl: string }) {
         <form key={provider.id} action={signInWithProvider}>
           <input type="hidden" name="provider" value={provider.id} />
           <input type="hidden" name="callbackUrl" value={callbackUrl} />
-          <button
+          <Button
             type="submit"
-            className="flex w-full items-center justify-center gap-3 rounded-lg border border-foreground/15 px-4 py-2.5 font-medium transition-colors hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-offset-2"
+            variant="outline"
+            size="lg"
+            className="w-full gap-3 text-base"
           >
             <ProviderIcon provider={provider.id} />
             {provider.label}
-          </button>
+          </Button>
         </form>
       ))}
     </div>

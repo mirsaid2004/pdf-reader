@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { HIGHLIGHT_COLORS, type HighlightColor } from "@/lib/highlight-colors";
 
 import { MAX_NOTE_LENGTH } from "../highlight-schemas";
@@ -87,9 +89,9 @@ export function HighlightPopover(props: HighlightPopoverProps) {
       role="dialog"
       aria-label="Highlight"
       style={{ left, top, width: WIDTH }}
-      className="fixed z-30 flex flex-col gap-3 rounded-xl border border-foreground/15 bg-background p-3 text-sm text-foreground shadow-xl"
+      className="fixed z-30 flex flex-col gap-3 rounded-xl border border-input bg-popover p-3 text-sm text-popover-foreground shadow-xl"
     >
-      <p className="line-clamp-2 text-xs text-foreground/60">
+      <p className="line-clamp-2 text-xs text-muted-foreground">
         “{highlight.text}”
       </p>
 
@@ -116,8 +118,8 @@ export function HighlightPopover(props: HighlightPopoverProps) {
       </div>
 
       <label className="flex flex-col gap-1">
-        <span className="text-xs text-foreground/60">Note</span>
-        <textarea
+        <span className="text-xs text-muted-foreground">Note</span>
+        <Textarea
           ref={noteRef}
           value={draft}
           rows={3}
@@ -125,28 +127,31 @@ export function HighlightPopover(props: HighlightPopoverProps) {
           placeholder="Add a note…"
           onChange={(event) => setDraft(event.target.value)}
           onBlur={saveNote}
-          className="resize-none rounded-lg border border-foreground/15 bg-transparent px-2 py-1.5 outline-none focus:border-foreground/40"
+          className="min-h-0 resize-none px-2 py-1.5 md:text-sm"
         />
       </label>
 
       <div className="flex items-center justify-between">
-        <button
+        <Button
           type="button"
+          variant="link"
+          size="xs"
           onClick={onDelete}
-          className="text-xs text-red-600 hover:underline"
+          className="px-0 font-normal text-destructive"
         >
           Delete highlight
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          size="xs"
           onClick={() => {
             saveNote();
             onClose();
           }}
-          className="rounded-lg bg-foreground px-3 py-1 text-xs font-medium text-background"
+          className="px-3"
         >
           Done
-        </button>
+        </Button>
       </div>
     </div>
   );

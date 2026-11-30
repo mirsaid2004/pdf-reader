@@ -1,6 +1,10 @@
 "use client";
 
+import { XIcon } from "lucide-react";
 import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 
 import { MAX_NOTE_LENGTH } from "../highlight-schemas";
 import type { Highlight } from "../highlight-types";
@@ -32,7 +36,7 @@ export function HighlightsPanel({
 
   return (
     <div className="flex flex-col">
-      <div className="flex items-center justify-between gap-2 border-b border-foreground/10 px-3 py-2 text-xs">
+      <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2 text-xs">
         <a
           href={`/books/${bookId}/highlights`}
           className="underline underline-offset-2"
@@ -49,7 +53,7 @@ export function HighlightsPanel({
       </div>
 
       {groups.length === 0 ? (
-        <p className="p-4 text-sm text-foreground/60">
+        <p className="p-4 text-sm text-muted-foreground">
           No highlights yet. Select some text on a page and pick a colour.
         </p>
       ) : (
@@ -57,7 +61,7 @@ export function HighlightsPanel({
           {groups.map((group) => (
             <li key={group.page}>
               <h2
-                className={`px-3 pt-3 pb-1 text-xs font-medium tracking-wide uppercase ${group.page === currentPage ? "text-foreground" : "text-foreground/60"}`}
+                className={`px-3 pt-3 pb-1 text-xs font-medium tracking-wide uppercase ${group.page === currentPage ? "text-foreground" : "text-muted-foreground"}`}
               >
                 Page {group.page}
               </h2>
@@ -96,7 +100,7 @@ function HighlightRow(props: {
   };
 
   return (
-    <li className="group flex flex-col gap-1.5 border-b border-foreground/5 px-3 py-2">
+    <li className="group flex flex-col gap-1.5 border-b border-muted px-3 py-2">
       <div className="flex items-start gap-2">
         <span
           className={`mt-1 size-2.5 shrink-0 rounded-full ${HIGHLIGHT_STYLES[highlight.color].swatch}`}
@@ -109,18 +113,20 @@ function HighlightRow(props: {
         >
           <span className="line-clamp-4">{highlight.text}</span>
         </button>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-xs"
           onClick={onDelete}
           aria-label="Delete highlight"
-          className="flex size-6 shrink-0 items-center justify-center rounded text-foreground/60 hover:bg-foreground/10 hover:text-red-600"
+          className="text-muted-foreground hover:text-destructive"
         >
-          <span aria-hidden>×</span>
-        </button>
+          <XIcon aria-hidden />
+        </Button>
       </div>
 
       {editing ? (
-        <textarea
+        <Textarea
           autoFocus
           value={draft}
           rows={3}
@@ -134,7 +140,7 @@ function HighlightRow(props: {
               setEditing(false);
             }
           }}
-          className="ml-4.5 resize-none rounded-lg border border-foreground/15 bg-transparent px-2 py-1.5 text-sm outline-none focus:border-foreground/40"
+          className="ml-4.5 min-h-0 w-auto resize-none px-2 py-1.5 md:text-sm"
         />
       ) : (
         <button
@@ -143,7 +149,7 @@ function HighlightRow(props: {
             setDraft(highlight.note ?? "");
             setEditing(true);
           }}
-          className="ml-4.5 text-left text-xs text-foreground/60 hover:text-foreground"
+          className="ml-4.5 text-left text-xs text-muted-foreground hover:text-foreground"
         >
           {highlight.note ? (
             <span className="whitespace-pre-wrap text-foreground/80">

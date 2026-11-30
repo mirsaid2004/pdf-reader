@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { HIGHLIGHT_COLORS, type HighlightColor } from "@/lib/highlight-colors";
 
 import { HIGHLIGHT_STYLES } from "../lib/highlight-styles";
@@ -48,7 +49,7 @@ export function SelectionBar({
       style={style}
       // Keep the text selected while pressing the buttons.
       onMouseDown={(event) => event.preventDefault()}
-      className="fixed z-30 flex items-center gap-1 rounded-full border border-foreground/15 bg-background/95 px-2 py-1 text-foreground shadow-lg backdrop-blur"
+      className="fixed z-30 flex items-center gap-1 rounded-full border border-input bg-background/95 px-2 py-1 text-foreground shadow-lg backdrop-blur"
     >
       {HIGHLIGHT_COLORS.map((color) => (
         <button
@@ -60,14 +61,16 @@ export function SelectionBar({
           className={`size-7 rounded-full ${HIGHLIGHT_STYLES[color].swatch} ring-1 ring-black/10 hover:ring-2 hover:ring-foreground/50`}
         />
       ))}
-      <span className="mx-1 h-5 w-px bg-foreground/15" aria-hidden />
-      <button
+      <span className="mx-1 h-5 w-px bg-input" aria-hidden />
+      <Button
         type="button"
+        variant="ghost"
+        size="xs"
         onClick={onAddNote}
-        className="rounded-full px-2 py-1 text-xs font-medium hover:bg-foreground/10"
+        className="rounded-full"
       >
         Note
-      </button>
+      </Button>
     </div>
   );
 }

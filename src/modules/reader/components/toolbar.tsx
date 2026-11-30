@@ -1,7 +1,22 @@
 "use client";
 
+import {
+  ArrowLeftIcon,
+  BookmarkIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ListTreeIcon,
+  Maximize2Icon,
+  Minimize2Icon,
+  MinusIcon,
+  PlusIcon,
+  SearchIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 import { READER_THEMES, THEME_STYLES, type ReaderTheme } from "../lib/themes";
 
@@ -31,8 +46,13 @@ type ToolbarProps = {
   onToggleBookmark: () => void;
 };
 
-const iconButton =
-  "flex size-9 items-center justify-center rounded-lg text-lg hover:bg-foreground/10 disabled:opacity-30 disabled:hover:bg-transparent focus-visible:outline-2";
+/** Ghost icon button; `aria-pressed` toggles get the pressed surface. */
+const iconProps = {
+  type: "button",
+  variant: "ghost",
+  size: "icon",
+  className: "aria-pressed:bg-accent",
+} as const;
 
 export function Toolbar(props: ToolbarProps) {
   const {
@@ -74,42 +94,37 @@ export function Toolbar(props: ToolbarProps) {
       // `inert` keeps hidden controls out of the tab order and screen readers.
       inert={!visible}
       onFocusCapture={onInteract}
-      className={`absolute inset-x-0 top-0 z-10 flex h-12 items-center gap-1 border-b border-foreground/10 bg-background/95 px-2 text-foreground shadow-sm backdrop-blur transition-[transform,opacity] duration-200 ${
+      className={`absolute inset-x-0 top-0 z-10 flex h-12 items-center gap-1 border-b border-border bg-background/95 px-2 text-foreground shadow-sm backdrop-blur transition-[transform,opacity] duration-200 ${
         visible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
       }`}
     >
-      <Link
-        href="/library"
-        className={`${iconButton} w-auto gap-1 px-2 text-sm`}
-        aria-label="Back to library"
-      >
-        <span aria-hidden>←</span>
-        <span className="hidden sm:inline">Library</span>
-      </Link>
+      <Button asChild variant="ghost" className="px-2 font-normal">
+        <Link href="/library" aria-label="Back to library">
+          <ArrowLeftIcon aria-hidden />
+          <span className="hidden sm:inline">Library</span>
+        </Link>
+      </Button>
 
-      <button
-        type="button"
-        className={`${iconButton} ${sidebarTab === "contents" ? "bg-foreground/10" : ""}`}
+      <Button
+        {...iconProps}
         aria-label="Table of contents"
         title="Table of contents (t)"
         aria-pressed={sidebarTab === "contents"}
         onClick={onToggleContents}
       >
-        <span aria-hidden>☰</span>
-      </button>
-      <button
-        type="button"
-        className={`${iconButton} ${sidebarTab === "search" ? "bg-foreground/10" : ""}`}
+        <ListTreeIcon aria-hidden />
+      </Button>
+      <Button
+        {...iconProps}
         aria-label="Search in book"
         title="Search in book (/ or Ctrl+F)"
         aria-pressed={sidebarTab === "search"}
         onClick={onToggleSearch}
       >
-        <span aria-hidden>⌕</span>
-      </button>
-      <button
-        type="button"
-        className={`${iconButton} ${bookmarked ? "bg-foreground/10" : ""}`}
+        <SearchIcon aria-hidden />
+      </Button>
+      <Button
+        {...iconProps}
         aria-label={
           bookmarked ? "Remove bookmark from this page" : "Bookmark this page"
         }
@@ -117,8 +132,11 @@ export function Toolbar(props: ToolbarProps) {
         aria-pressed={bookmarked}
         onClick={onToggleBookmark}
       >
-        <span aria-hidden>{bookmarked ? "★" : "☆"}</span>
-      </button>
+        <BookmarkIcon
+          aria-hidden
+          className={bookmarked ? "fill-current" : undefined}
+        />
+      </Button>
 
       <h1 className="mx-2 hidden min-w-0 flex-1 truncate text-sm font-medium md:block">
         {title}
@@ -126,18 +144,17 @@ export function Toolbar(props: ToolbarProps) {
       <div className="flex-1 md:hidden" />
 
       <div className="flex items-center gap-0.5">
-        <button
-          type="button"
-          className={iconButton}
+        <Button
+          {...iconProps}
           aria-label="Previous page"
           disabled={currentPage <= 1}
           onClick={() => onGoToPage(currentPage - 1)}
         >
-          ‹
-        </button>
+          <ChevronLeftIcon aria-hidden />
+        </Button>
         <label className="flex items-center gap-1 text-sm tabular-nums">
           <span className="sr-only">Page</span>
-          <input
+          <Input
             inputMode="numeric"
             value={draft ?? String(currentPage)}
             onFocus={(event) => event.currentTarget.select()}
@@ -154,56 +171,56 @@ export function Toolbar(props: ToolbarProps) {
                 event.currentTarget.blur();
               }
             }}
-            className="w-12 rounded-md border border-foreground/15 bg-transparent px-1 py-1 text-center outline-none focus:border-foreground/40"
+            className="h-8 w-12 px-1 text-center md:text-sm"
           />
-          <span className="whitespace-nowrap text-foreground/60">
+          <span className="whitespace-nowrap text-muted-foreground">
             / {pageCount}
           </span>
         </label>
-        <button
-          type="button"
-          className={iconButton}
+        <Button
+          {...iconProps}
           aria-label="Next page"
           disabled={currentPage >= pageCount}
           onClick={() => onGoToPage(currentPage + 1)}
         >
-          ›
-        </button>
+          <ChevronRightIcon aria-hidden />
+        </Button>
       </div>
 
       <div className="ml-1 flex items-center gap-0.5">
-        <button
-          type="button"
-          className={`${iconButton} hidden sm:flex`}
+        <Button
+          {...iconProps}
+          className="hidden sm:inline-flex"
           aria-label="Zoom out"
           disabled={!canZoomOut}
           onClick={onZoomOut}
         >
-          −
-        </button>
+          <MinusIcon aria-hidden />
+        </Button>
         <span
-          className="hidden w-11 text-center text-xs text-foreground/60 tabular-nums sm:inline"
+          className="hidden w-11 text-center text-xs text-muted-foreground tabular-nums sm:inline"
           aria-live="polite"
         >
           {zoomPercent}%
         </span>
-        <button
-          type="button"
-          className={`${iconButton} hidden sm:flex`}
+        <Button
+          {...iconProps}
+          className="hidden sm:inline-flex"
           aria-label="Zoom in"
           disabled={!canZoomIn}
           onClick={onZoomIn}
         >
-          +
-        </button>
-        <button
+          <PlusIcon aria-hidden />
+        </Button>
+        <Button
           type="button"
+          variant="ghost"
           onClick={onFitWidth}
           aria-pressed={isFit}
-          className={`${iconButton} w-auto px-2 text-xs ${isFit ? "bg-foreground/10" : ""}`}
+          className="px-2 text-xs aria-pressed:bg-accent"
         >
           Fit
-        </button>
+        </Button>
       </div>
 
       <div
@@ -231,15 +248,19 @@ export function Toolbar(props: ToolbarProps) {
       </div>
 
       {fullscreenSupported && (
-        <button
-          type="button"
-          className={`${iconButton} hidden sm:flex`}
+        <Button
+          {...iconProps}
+          className="hidden sm:inline-flex"
           aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
           aria-pressed={isFullscreen}
           onClick={onToggleFullscreen}
         >
-          <span aria-hidden>{isFullscreen ? "⤡" : "⤢"}</span>
-        </button>
+          {isFullscreen ? (
+            <Minimize2Icon aria-hidden />
+          ) : (
+            <Maximize2Icon aria-hidden />
+          )}
+        </Button>
       )}
     </div>
   );

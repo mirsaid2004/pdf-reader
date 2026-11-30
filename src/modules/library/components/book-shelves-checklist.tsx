@@ -2,6 +2,10 @@
 
 import { useState, useTransition } from "react";
 
+import {
+  DropdownMenuCheckboxItem,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
 import { useToast } from "@/components/ui/toast";
 
 import { setBookShelf } from "../actions/book-shelves";
@@ -13,6 +17,7 @@ type Props = {
   initialShelfIds: string[];
 };
 
+/** Shelf checkboxes for the book menu (render inside a DropdownMenuContent). */
 export function BookShelvesChecklist({
   bookId,
   shelves,
@@ -36,23 +41,22 @@ export function BookShelvesChecklist({
   };
 
   return (
-    <fieldset disabled={pending} className="flex flex-col gap-0.5">
-      <legend className="px-3 pb-1 text-xs font-medium text-foreground/60">
+    <>
+      <DropdownMenuLabel className="text-xs text-muted-foreground">
         Shelves
-      </legend>
+      </DropdownMenuLabel>
       {shelves.map((shelf) => (
-        <label
+        <DropdownMenuCheckboxItem
           key={shelf.id}
-          className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 hover:bg-foreground/5"
+          checked={selected.has(shelf.id)}
+          disabled={pending}
+          // Keep the menu open so several shelves can be toggled.
+          onSelect={(event) => event.preventDefault()}
+          onCheckedChange={(on) => toggle(shelf.id, on === true)}
         >
-          <input
-            type="checkbox"
-            checked={selected.has(shelf.id)}
-            onChange={(event) => toggle(shelf.id, event.target.checked)}
-          />
           <span className="truncate">{shelf.name}</span>
-        </label>
+        </DropdownMenuCheckboxItem>
       ))}
-    </fieldset>
+    </>
   );
 }
