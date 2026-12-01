@@ -29,6 +29,8 @@ npm run db:push | db:studio
 npm run r2:check       # verifies R2 creds, presigned PUT/GET, Range, and bucket CORS for localhost + NEXT_PUBLIC_APP_URL
 ```
 
+**CI** (`.github/workflows/ci.yml`) runs typecheck, lint, `format:check`, `test:unit` and `build` on every pull request and push to `main` (Node 24, no secrets: config and env are read lazily, keep it that way so the build never needs them).
+
 `npm run test:unit` runs plain-TypeScript unit tests with Node's built-in runner (`node --test`, Node 24 strips types; test files import with `.ts` extensions and mock timers via `node:test`). Playwright E2E arrives in Phase 8.
 
 ## Next.js 16 specifics that matter here

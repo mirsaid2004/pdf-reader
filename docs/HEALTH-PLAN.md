@@ -4,7 +4,7 @@ A refactor pass **before** new features (Listen, Quizzes, Scan). Goal: a codebas
 UI kit, and has a safety net (CI + end-to-end tests) so that refactors and later features can't silently break things.
 Behaviour should not change; every step must leave the app working.
 
-Nothing here is approved yet. Decisions marked **(decide)** need the owner.
+H2 and H3 are merged; H1 part 1 (CI) is on `phase-12-ci`. Decisions marked **(decide)** need the owner.
 
 ---
 
@@ -28,7 +28,27 @@ zod validation, pure + tested core logic (tracker, stats, search), presigned R2 
 
 ## H1. Safety net first
 
-Refactoring without tests means checking everything by hand. So before moving files:
+Refactoring without tests means checking everything by hand. Split in two: CI and the dead-code report now
+(`phase-12-ci`), Playwright later, once the test database and bucket exist.
+
+**Part 1, done on `phase-12-ci` (awaiting approval):**
+
+- Next.js 16.4.4 → **16.4.6** (and `eslint-config-next`): `next build` on 16.4.4 compiled, then stopped on a security
+  notice for that version, so no build (local, CI, probably Netlify) could finish. 16.4.6 builds cleanly.
+- `.github/workflows/ci.yml`: on pull requests and pushes to `main`, Node 24 with npm cache, `npm ci`, then
+  typecheck, lint, `format:check`, `test:unit`, `build`. No secrets: verified that a copy of the repo without any
+  `.env*` file builds (Auth.js config and server env are read lazily). Newer pushes cancel older runs.
+- `knip` report (run once with `npx knip@5`, not a dependency). Results feed H4:
+  - **No unused files.**
+  - `@tailwindcss/turbopack` flagged unused: false positive (it's a loader string in `next.config.ts`).
+  - `server-only` is imported by 21 server files but isn't in `package.json`; it resolves because Next bundles its
+    own copy. Listing it explicitly is optional **(decide)**.
+  - 76 unused exports, 37 unused exported types. Mostly module `index.ts` re-exports nothing outside the module
+    imports (e.g. `library`'s `BookGrid`, `LibraryView`, `ShelfItem`; `reader`'s `SearchPanel`, `TocPanel`,
+    `useBookSearch`), leftovers such as `getUserBooks`, `assertServerEnv`, `getOwnedBookStorage`,
+    `DEFAULT_AFTER_SIGN_IN_PATH`, and unused shadcn sub-components (normal for copied primitives; keep those).
+
+**Part 2, later:** Playwright smoke tests (below). The original list:
 
 1. **GitHub Actions CI** on pull requests: `typecheck`, `lint`, `format:check`, `test:unit`, `build`.
 2. **Playwright smoke tests** (already planned in ROADMAP "Deferred §2"): sign-in (mocked session cookie), library
@@ -36,7 +56,7 @@ Refactoring without tests means checking everything by hand. So before moving fi
 3. **Dead-code report** with `knip`, run once (`npx knip`) to list unused files/exports before the move, so we don't
    carry dead code into the new structure. Not added as a dependency unless wanted.
 
-## H2. Simpler folder structure: done on `phase-10-restructure` (awaiting approval)
+## H2. Simpler folder structure: done (merged)
 
 **Decision:** Option 1 (Next-native layout with domain modules) was chosen over keeping a simplified FSD. It was done
 before H1, at the owner's request, so it was verified with typecheck, lint, unit tests, a production compile and a
@@ -71,7 +91,7 @@ What changed:
 
 The cleanups planned as follow-ups (H4: splitting big files, renaming leftovers) are not part of this move.
 
-## H3. UI kit and design tokens: done on `phase-11-ui-kit` (awaiting approval)
+## H3. UI kit and design tokens: done (merged)
 
 **Decisions:** shadcn/ui; keep our own toasts (no `sonner`); dark mode stays OS-based (no `next-themes` toggle for
 now); like-for-like look, no visual refresh. Added: `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`,
@@ -105,7 +125,8 @@ drawer, `Tooltip` for toolbar icons (they use `title` today), a theme toggle.
   sidebar/drawer state, keyboard handling, the scroller/page list. Same for `toolbar.tsx` and
   `upload-book-panel.tsx` (state machine into a hook, steps into small components).
 - **Review `use-book-search.ts`** (250 lines) for a pure core that can be unit-tested like `BookTextIndex`.
-- Remove what `knip` reports as unused; tidy env/config access into `server/`.
+- Remove what `knip` reported as unused (see H1 part 1): trim module `index.ts` files to what other modules import,
+  delete dead functions; tidy env/config access into `server/`.
 - Small tooling fixes: `@types/node` to match Node 24; `npm audit` / Renovate or Dependabot for updates **(decide)**.
 
 ## H5. Docs
@@ -118,13 +139,13 @@ drawer, `Tooltip` for toolbar icons (they use `title` today), a theme toggle.
 
 ## Suggested order and size
 
-| Step | What                                      | Size | Depends on         |
-| ---- | ----------------------------------------- | ---- | ------------------ |
-| H1   | CI + Playwright smoke tests + knip report | M    | test infra (DB/R2) |
-| H2   | Folder restructure (moves, then cleanups) | M    | done (before H1)   |
-| H3   | shadcn/ui + tokens, screen by screen      | L    | done               |
-| H4   | Split large components, dead code         | M    | H2                 |
-| H5   | README + architecture doc                 | S    | H2                 |
+| Step | What                                      | Size | Depends on      |
+| ---- | ----------------------------------------- | ---- | --------------- |
+| H1   | CI + knip report; Playwright later        | M    | E2E: test DB/R2 |
+| H2   | Folder restructure (moves, then cleanups) | M    | merged          |
+| H3   | shadcn/ui + tokens, screen by screen      | L    | merged          |
+| H4   | Split large components, dead code         | M    | H2              |
+| H5   | README + architecture doc                 | S    | H2              |
 
 H3 and H4 can overlap. Each step is its own branch and PR, approved before merging, per the project rules.
 
