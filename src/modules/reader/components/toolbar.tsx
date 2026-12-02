@@ -3,22 +3,20 @@
 import {
   ArrowLeftIcon,
   BookmarkIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   ListTreeIcon,
   Maximize2Icon,
   Minimize2Icon,
-  MinusIcon,
-  PlusIcon,
   SearchIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
-import { READER_THEMES, THEME_STYLES, type ReaderTheme } from "../lib/themes";
+import type { ReaderTheme } from "../lib/themes";
+import { PageNavigator } from "./page-navigator";
+import { ThemeSwatches } from "./theme-swatches";
+import { ToolbarIconButton } from "./toolbar-icon-button";
+import { ZoomControls } from "./zoom-controls";
 
 type ToolbarProps = {
   visible: boolean;
@@ -46,14 +44,6 @@ type ToolbarProps = {
   onToggleBookmark: () => void;
 };
 
-/** Ghost icon button; `aria-pressed` toggles get the pressed surface. */
-const iconProps = {
-  type: "button",
-  variant: "ghost",
-  size: "icon",
-  className: "aria-pressed:bg-accent",
-} as const;
-
 export function Toolbar(props: ToolbarProps) {
   const {
     visible,
@@ -80,15 +70,6 @@ export function Toolbar(props: ToolbarProps) {
     bookmarked,
     onToggleBookmark,
   } = props;
-  const [draft, setDraft] = useState<string | null>(null);
-
-  const commitDraft = () => {
-    const page = Number.parseInt(draft ?? "", 10);
-    if (Number.isFinite(page))
-      onGoToPage(Math.min(Math.max(page, 1), pageCount));
-    setDraft(null);
-  };
-
   return (
     <div
       // `inert` keeps hidden controls out of the tab order and screen readers.
@@ -105,26 +86,23 @@ export function Toolbar(props: ToolbarProps) {
         </Link>
       </Button>
 
-      <Button
-        {...iconProps}
+      <ToolbarIconButton
         aria-label="Table of contents"
         title="Table of contents (t)"
         aria-pressed={sidebarTab === "contents"}
         onClick={onToggleContents}
       >
         <ListTreeIcon aria-hidden />
-      </Button>
-      <Button
-        {...iconProps}
+      </ToolbarIconButton>
+      <ToolbarIconButton
         aria-label="Search in book"
         title="Search in book (/ or Ctrl+F)"
         aria-pressed={sidebarTab === "search"}
         onClick={onToggleSearch}
       >
         <SearchIcon aria-hidden />
-      </Button>
-      <Button
-        {...iconProps}
+      </ToolbarIconButton>
+      <ToolbarIconButton
         aria-label={
           bookmarked ? "Remove bookmark from this page" : "Bookmark this page"
         }
@@ -136,120 +114,31 @@ export function Toolbar(props: ToolbarProps) {
           aria-hidden
           className={bookmarked ? "fill-current" : undefined}
         />
-      </Button>
+      </ToolbarIconButton>
 
       <h1 className="mx-2 hidden min-w-0 flex-1 truncate text-sm font-medium md:block">
         {title}
       </h1>
       <div className="flex-1 md:hidden" />
 
-      <div className="flex items-center gap-0.5">
-        <Button
-          {...iconProps}
-          aria-label="Previous page"
-          disabled={currentPage <= 1}
-          onClick={() => onGoToPage(currentPage - 1)}
-        >
-          <ChevronLeftIcon aria-hidden />
-        </Button>
-        <label className="flex items-center gap-1 text-sm tabular-nums">
-          <span className="sr-only">Page</span>
-          <Input
-            inputMode="numeric"
-            value={draft ?? String(currentPage)}
-            onFocus={(event) => event.currentTarget.select()}
-            onChange={(event) =>
-              setDraft(event.target.value.replace(/\D/g, ""))
-            }
-            onBlur={() => setDraft(null)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                commitDraft();
-                event.currentTarget.blur();
-              } else if (event.key === "Escape") {
-                setDraft(null);
-                event.currentTarget.blur();
-              }
-            }}
-            className="h-8 w-12 px-1 text-center md:text-sm"
-          />
-          <span className="whitespace-nowrap text-muted-foreground">
-            / {pageCount}
-          </span>
-        </label>
-        <Button
-          {...iconProps}
-          aria-label="Next page"
-          disabled={currentPage >= pageCount}
-          onClick={() => onGoToPage(currentPage + 1)}
-        >
-          <ChevronRightIcon aria-hidden />
-        </Button>
-      </div>
-
-      <div className="ml-1 flex items-center gap-0.5">
-        <Button
-          {...iconProps}
-          className="hidden sm:inline-flex"
-          aria-label="Zoom out"
-          disabled={!canZoomOut}
-          onClick={onZoomOut}
-        >
-          <MinusIcon aria-hidden />
-        </Button>
-        <span
-          className="hidden w-11 text-center text-xs text-muted-foreground tabular-nums sm:inline"
-          aria-live="polite"
-        >
-          {zoomPercent}%
-        </span>
-        <Button
-          {...iconProps}
-          className="hidden sm:inline-flex"
-          aria-label="Zoom in"
-          disabled={!canZoomIn}
-          onClick={onZoomIn}
-        >
-          <PlusIcon aria-hidden />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={onFitWidth}
-          aria-pressed={isFit}
-          className="px-2 text-xs aria-pressed:bg-accent"
-        >
-          Fit
-        </Button>
-      </div>
-
-      <div
-        role="radiogroup"
-        aria-label="Page theme"
-        className="ml-1 flex items-center gap-1 px-1"
-      >
-        {READER_THEMES.map((name) => (
-          <button
-            key={name}
-            type="button"
-            role="radio"
-            aria-checked={theme === name}
-            aria-label={`${THEME_STYLES[name].label} theme`}
-            title={`${THEME_STYLES[name].label} theme`}
-            onClick={() => onThemeChange(name)}
-            style={{ background: THEME_STYLES[name].swatch }}
-            className={`size-5 rounded-full border border-foreground/30 ${
-              theme === name
-                ? "ring-2 ring-foreground ring-offset-1 ring-offset-background"
-                : ""
-            }`}
-          />
-        ))}
-      </div>
+      <PageNavigator
+        currentPage={currentPage}
+        pageCount={pageCount}
+        onGoToPage={onGoToPage}
+      />
+      <ZoomControls
+        zoomPercent={zoomPercent}
+        isFit={isFit}
+        canZoomIn={canZoomIn}
+        canZoomOut={canZoomOut}
+        onZoomIn={onZoomIn}
+        onZoomOut={onZoomOut}
+        onFitWidth={onFitWidth}
+      />
+      <ThemeSwatches theme={theme} onThemeChange={onThemeChange} />
 
       {fullscreenSupported && (
-        <Button
-          {...iconProps}
+        <ToolbarIconButton
           className="hidden sm:inline-flex"
           aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
           aria-pressed={isFullscreen}
@@ -260,7 +149,7 @@ export function Toolbar(props: ToolbarProps) {
           ) : (
             <Maximize2Icon aria-hidden />
           )}
-        </Button>
+        </ToolbarIconButton>
       )}
     </div>
   );

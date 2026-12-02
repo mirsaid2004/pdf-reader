@@ -9,7 +9,7 @@ import {
 } from "./find.ts";
 import { foldPlain, foldWithMap } from "./fold.ts";
 
-export const MAX_HITS = 500;
+const MAX_HITS = 500;
 /** Stop *counting* beyond this so one-letter-ish queries stay cheap. */
 const MAX_COUNTED_MATCHES = 10_000;
 

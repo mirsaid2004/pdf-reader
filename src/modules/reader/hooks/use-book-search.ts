@@ -10,6 +10,7 @@ import {
 } from "../lib/search/book-text-index";
 import { foldQuery, MIN_QUERY_LENGTH } from "../lib/search/fold";
 import { SearchIndexStore } from "../lib/search/index-store";
+import { runIndexing } from "../lib/search/index-run";
 import { indexPages } from "../lib/search/indexer";
 
 export type IndexStatus =
@@ -30,7 +31,6 @@ export type SearchHighlight = {
   focusToken: number;
 };
 
-const FLUSH_EVERY_PAGES = 25;
 const UI_UPDATE_MS = 400;
 
 type Params = {
@@ -46,7 +46,8 @@ type Params = {
 /**
  * In-book search. Page text is read with pdf.js on first use (nearest pages
  * first), cached in IndexedDB, and searched in memory. Results update while
- * indexing is still running.
+ * indexing is still running. The run itself is `runIndexing` (plain TS, tested);
+ * this hook owns the React state, the abort controller and the cache handle.
  */
 export function useBookSearch({
   bookId,
@@ -82,38 +83,6 @@ export function useBookSearch({
     store.current ??= await SearchIndexStore.open();
     const cache = store.current;
 
-    try {
-      const cached = await cache?.load(bookId);
-      cached?.forEach((text, page) => index.addPage(page, text));
-    } catch {
-      // a broken cache just means we re-read the book
-    }
-    if (signal.aborted) return;
-    setVersion((v) => v + 1);
-
-    const missing = Array.from({ length: pageCount }, (_, i) => i + 1)
-      .filter((page) => !index.has(page))
-      // Nearest to where the reader is first.
-      .sort(
-        (a, b) =>
-          Math.abs(a - currentPageRef.current) -
-            Math.abs(b - currentPageRef.current) || a - b,
-      );
-    if (missing.length === 0) {
-      setStatus({ kind: "ready" });
-      return;
-    }
-
-    const buffer: { page: number; text: string }[] = [];
-    const flush = async () => {
-      if (!cache || buffer.length === 0) return;
-      const batch = buffer.splice(0);
-      try {
-        await cache.save(bookId, batch);
-      } catch {
-        // caching is best-effort
-      }
-    };
     const refreshUi = () => {
       if (uiTimer.current) return;
       uiTimer.current = setTimeout(() => {
@@ -123,37 +92,31 @@ export function useBookSearch({
       }, UI_UPDATE_MS);
     };
 
-    setStatus({ kind: "indexing", done: index.size, total: pageCount });
-    try {
-      await indexPages({
-        doc,
-        pages: missing,
-        signal,
-        onPage: (page, text) => {
-          index.addPage(page, text);
-          buffer.push({ page, text });
-          if (buffer.length >= FLUSH_EVERY_PAGES) void flush();
-          refreshUi();
-        },
-      });
-    } catch {
-      // The document went away (reader closed/hidden) or a page failed to parse.
-      if (!signal.aborted) {
-        await flush();
-        setVersion((v) => v + 1);
-        setStatus({ kind: "error" });
-      }
-      return;
-    }
+    const result = await runIndexing({
+      index,
+      pageCount,
+      nearPage: () => currentPageRef.current,
+      cache: cache && {
+        load: () => cache.load(bookId),
+        save: (batch) => cache.save(bookId, batch),
+      },
+      readPages: (pages, runSignal, onPage) =>
+        indexPages({ doc, pages, signal: runSignal, onPage }),
+      signal,
+      onCacheLoaded: () => setVersion((v) => v + 1),
+      onReading: () =>
+        setStatus({ kind: "indexing", done: index.size, total: pageCount }),
+      onPage: refreshUi,
+    });
+    if (result === "aborted") return;
 
-    await flush();
     clearTimeout(uiTimer.current);
     uiTimer.current = undefined;
     setVersion((v) => v + 1);
     setStatus(
-      signal.aborted
+      result === "paused"
         ? { kind: "paused", done: index.size, total: pageCount }
-        : { kind: "ready" },
+        : { kind: result },
     );
   }, [bookId, doc, index, pageCount]);
 

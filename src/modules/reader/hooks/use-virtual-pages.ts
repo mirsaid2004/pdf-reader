@@ -12,10 +12,10 @@ import {
 /** A page's size in PDF points at scale 1. */
 export type PageSize = { width: number; height: number };
 
-export const PAGE_GAP = 12;
+const PAGE_GAP = 12;
 export const PAD_X = 16;
 /** Space above the first page; also where a "jumped-to" page lands (below the toolbar). */
-export const PAD_TOP = 56;
+const PAD_TOP = 56;
 const PAD_BOTTOM = 32;
 const OVERSCAN_SCREENS = 1.5;
 

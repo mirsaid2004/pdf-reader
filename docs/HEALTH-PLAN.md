@@ -119,15 +119,33 @@ Not done (kept custom on purpose, see `CLAUDE.md` "UI kit"): reader drawer frame
 swatches, highlight popover positioning, toasts, chart. Possible follow-ups: `Sheet` for the narrow-screen reader
 drawer, `Tooltip` for toolbar icons (they use `title` today), a theme toggle.
 
-## H4. Code-level cleanup
+## H4. Code-level cleanup: done on `phase-13-cleanup` (awaiting approval)
 
-- **Split `reader-view.tsx`** (574 lines) into focused hooks/components: selection + highlight interaction,
-  sidebar/drawer state, keyboard handling, the scroller/page list. Same for `toolbar.tsx` and
-  `upload-book-panel.tsx` (state machine into a hook, steps into small components).
-- **Review `use-book-search.ts`** (250 lines) for a pure core that can be unit-tested like `BookTextIndex`.
-- Remove what `knip` reported as unused (see H1 part 1): trim module `index.ts` files to what other modules import,
-  delete dead functions; tidy env/config access into `server/`.
-- Small tooling fixes: `@types/node` to match Node 24; `npm audit` / Renovate or Dependabot for updates **(decide)**.
+Refactor only, plus two small fixes the owner approved. No DB changes, no new dependencies.
+
+- **`reader-view.tsx` 575 → ~300 lines** (the rest is JSX). New hooks in `modules/reader/hooks/`:
+  `use-reader-zoom` (fit/fixed/pinch zoom; constants and `nextZoomStep` in `lib/zoom.ts`), `use-reader-sidebar`
+  (docked vs drawer, close after a jump), `use-highlight-interaction` (selection, popover, hit-testing),
+  `use-auto-hide-toolbar`, `use-touch-gestures` (taps, pinch); `components/page-list.tsx` renders the mounted
+  pages. The coarse-pointer subscription now reuses `useMediaQuery`.
+- **`toolbar.tsx` 267 → ~160 lines:** `PageNavigator`, `ZoomControls`, `ThemeSwatches`, and a shared
+  `ToolbarIconButton` (the fullscreen button now keeps the pressed style; its own class used to replace it).
+- **`use-book-search.ts`:** the indexing run moved to `lib/search/index-run.ts` (`runIndexing`, `missingPages`),
+  plain TS with 11 unit tests (cache use, nearest-first order, batched saves, broken cache, abort while loading,
+  pause while reading, page failure, resume). The hook keeps React state, the abort controller and the cache.
+- **Dead code (knip):** module entry points trimmed to what other modules import (e.g. `library` and `reader` now
+  export only their skeletons from `index.ts`); deleted `getUserBooks`, `assertServerEnv`, `DEFAULT_HIGHLIGHT_COLOR`,
+  `modules/auth/types.ts`; constants used in one file are no longer exported. `ServerEnvKey` is a plain union.
+  knip now reports no unused files; what remains is unused shadcn sub-components (kept on purpose) and exported
+  types used inside their own module (harmless).
+- **Fix: HTML entities in titles.** Some PDFs store bookmark titles like `&#160;Foreword` (The Pragmatic
+  Programmer has three). `cleanTitle` (`lib/clean-title.ts`, tested) decodes them and collapses whitespace, in
+  `TocPanel` (fixes books already uploaded) and at upload for outline, title and author.
+- **Fix: upload cover preview** used a memoized `blob:` URL revoked in an effect cleanup, so a hidden-then-shown
+  route kept a dead link. It now uses a `data:` URL (thumbnail is small; nothing to revoke).
+
+Not done: `upload-book-panel.tsx` (already split into small components, state in `useUploadBook`) and
+`page-view.tsx` (one job). Still open: `@types/node` for Node 24; Renovate/Dependabot **(decide)**.
 
 ## H5. Docs
 

@@ -1,5 +1,6 @@
 import type { PDFDocumentProxy } from "pdfjs-dist";
 
+import { cleanTitle } from "@/lib/clean-title";
 import { loadPdfjs } from "@/lib/pdfjs";
 import type { CoverContentType } from "@/lib/storage-keys";
 
@@ -69,7 +70,7 @@ async function readMetadata(
   const read = (key: string): string | null => {
     const value: unknown = (info as Record<string, unknown>)[key];
     if (typeof value !== "string") return null;
-    const trimmed = value.replace(/\s+/g, " ").trim();
+    const trimmed = cleanTitle(value);
     return trimmed ? trimmed.slice(0, 300) : null;
   };
   const title = read("Title");
@@ -137,10 +138,7 @@ async function readOutline(
         ? node.items
         : [];
       result.push({
-        title: (node.title || "Untitled")
-          .replace(/\s+/g, " ")
-          .trim()
-          .slice(0, 500),
+        title: (cleanTitle(node.title ?? "") || "Untitled").slice(0, 500),
         page: await resolvePage(node.dest),
         items: depth < MAX_OUTLINE_DEPTH ? await walk(children, depth + 1) : [],
       });

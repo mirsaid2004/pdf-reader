@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { cleanTitle } from "@/lib/clean-title";
 import type { OutlineItem } from "@/modules/books";
 
 import {
@@ -25,7 +26,15 @@ export function TocPanel({
   onGoToPage,
   visible,
 }: TocPanelProps) {
-  const flat = useMemo(() => flattenOutline(outline ?? []), [outline]);
+  const flat = useMemo(
+    () =>
+      // Titles are cleaned at upload too; this also fixes books uploaded before that.
+      flattenOutline(outline ?? []).map((item) => ({
+        ...item,
+        title: cleanTitle(item.title) || "Untitled",
+      })),
+    [outline],
+  );
   const currentId = useMemo(
     () => findCurrentSectionId(flat, currentPage),
     [flat, currentPage],

@@ -2,4 +2,4 @@
 export { BookHighlightsPage } from "../components/book-highlights-page";
 export { getBookmarks } from "./bookmark-queries";
 export { handleHighlightsExport } from "./handle-export";
-export { getHighlights, highlightColumns } from "./highlight-queries";
+export { getHighlights } from "./highlight-queries";
