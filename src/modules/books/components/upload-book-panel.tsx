@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -200,13 +200,7 @@ function DetailsForm({
 }
 
 function CoverPreview({ blob }: { blob: Blob | null }) {
-  const url = useMemo(() => (blob ? URL.createObjectURL(blob) : null), [blob]);
-  useEffect(
-    () => () => {
-      if (url) URL.revokeObjectURL(url);
-    },
-    [url],
-  );
+  const url = useDataUrl(blob);
 
   if (!url) {
     return <div className="aspect-[3/4] w-24 shrink-0 rounded-md bg-accent" />;
@@ -217,7 +211,7 @@ function CoverPreview({ blob }: { blob: Blob | null }) {
       alt=""
       width={96}
       height={128}
-      unoptimized // local blob: URL, nothing to optimize
+      unoptimized // local data: URL, nothing to optimize
       className="aspect-[3/4] w-24 shrink-0 rounded-md object-cover shadow"
     />
   );
@@ -260,4 +254,26 @@ function PrimaryButton(props: React.ComponentProps<typeof Button>) {
 
 function SecondaryButton(props: React.ComponentProps<typeof Button>) {
   return <Button type="button" variant="outline" {...props} />;
+}
+
+/**
+ * A `data:` URL for the (small) cover thumbnail. Unlike a `blob:` URL it never
+ * needs revoking, so a hidden-then-shown route (whose effect cleanups run)
+ * can't be left holding a dead link.
+ */
+function useDataUrl(blob: Blob | null): string | null {
+  const [result, setResult] = useState<{ blob: Blob; url: string } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!blob) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string")
+        setResult({ blob, url: reader.result });
+    };
+    reader.readAsDataURL(blob);
+    return () => reader.abort();
+  }, [blob]);
+  return result?.blob === blob ? result.url : null;
 }
