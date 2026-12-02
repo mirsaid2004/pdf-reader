@@ -2,13 +2,13 @@ import { z } from "zod";
 
 import { HIGHLIGHT_COLORS } from "@/lib/highlight-colors";
 
-export const MAX_RECTS_PER_HIGHLIGHT = 300;
-export const MAX_HIGHLIGHT_TEXT = 5_000;
+const MAX_RECTS_PER_HIGHLIGHT = 300;
+const MAX_HIGHLIGHT_TEXT = 5_000;
 export const MAX_NOTE_LENGTH = 5_000;
 
 const fraction = z.number().min(0).max(1);
 
-export const normalizedRectSchema = z.object({
+const normalizedRectSchema = z.object({
   x: fraction,
   y: fraction,
   w: z.number().gt(0).max(1),

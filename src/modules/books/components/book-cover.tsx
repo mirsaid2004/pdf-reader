@@ -7,7 +7,7 @@ type BookCoverProps = {
   className?: string;
 };
 
-export const bookCoverUrl = (bookId: string) => `/api/books/${bookId}/cover`;
+const bookCoverUrl = (bookId: string) => `/api/books/${bookId}/cover`;
 
 export function BookCover({
   bookId,

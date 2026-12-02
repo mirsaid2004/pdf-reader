@@ -1,7 +1,7 @@
 // Edge-safe route constants shared by proxy.ts, auth config, and UI.
 
 export const SIGN_IN_PATH = "/sign-in";
-export const DEFAULT_AFTER_SIGN_IN_PATH = "/library";
+const DEFAULT_AFTER_SIGN_IN_PATH = "/library";
 
 /** Auth.js session cookie names (the __Secure- variant is used over HTTPS). */
 export const SESSION_COOKIE_NAMES = [

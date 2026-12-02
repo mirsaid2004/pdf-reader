@@ -16,7 +16,7 @@ import {
 } from "../lib/stats";
 import type { ReadingStats } from "../types";
 
-export const STATS_WINDOW_DAYS = 30;
+const STATS_WINDOW_DAYS = 30;
 
 export async function getReadingStats(
   userId: string,
