@@ -1,0 +1,144 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /Outlines 5 0 R /PageMode /UseOutlines >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R] /Count 6 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Title (E2E Sample Book) /Author (Test Author) /Producer (make-sample-pdf.mjs) >>
+endobj
+5 0 obj
+<< /Type /Outlines /First 18 0 R /Last 21 0 R /Count 6 >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 305 >>
+stream
+BT /F1 24 Tf 72 700 Td (Introduction) Tj ET
+BT /F1 14 Tf 72 650 Td (This sample book exists for automated tests.) Tj ET
+BT /F1 14 Tf 72 622 Td (It has six pages of plain, selectable text.) Tj ET
+BT /F1 14 Tf 72 594 Td (Readers can bookmark, highlight and search it.) Tj ET
+BT /F1 10 Tf 300 40 Td (1) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 304 >>
+stream
+BT /F1 24 Tf 72 700 Td (Chapter One: Basics) Tj ET
+BT /F1 14 Tf 72 650 Td (Software design is about managing complexity.) Tj ET
+BT /F1 14 Tf 72 622 Td (Small modules with simple interfaces help.) Tj ET
+BT /F1 14 Tf 72 594 Td (Every page here has a few short lines.) Tj ET
+BT /F1 10 Tf 300 40 Td (2) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 309 >>
+stream
+BT /F1 24 Tf 72 700 Td (Section 1.1) Tj ET
+BT /F1 14 Tf 72 650 Td (Deep modules hide a lot behind a small surface.) Tj ET
+BT /F1 14 Tf 72 622 Td (Shallow modules add interface without value.) Tj ET
+BT /F1 14 Tf 72 594 Td (This line is only here to make the page longer.) Tj ET
+BT /F1 10 Tf 300 40 Td (3) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 288 >>
+stream
+BT /F1 24 Tf 72 700 Td (Section 1.2) Tj ET
+BT /F1 14 Tf 72 650 Td (The rare word zephyrine appears on this page only.) Tj ET
+BT /F1 14 Tf 72 622 Td (Search for it to jump straight here.) Tj ET
+BT /F1 14 Tf 72 594 Td (Highlights are stored per page.) Tj ET
+BT /F1 10 Tf 300 40 Td (4) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 300 >>
+stream
+BT /F1 24 Tf 72 700 Td (Chapter Two: Practice) Tj ET
+BT /F1 14 Tf 72 650 Td (Write the interface comment before the code.) Tj ET
+BT /F1 14 Tf 72 622 Td (Names should be precise and consistent.) Tj ET
+BT /F1 14 Tf 72 594 Td (Reading progress is saved as you go.) Tj ET
+BT /F1 10 Tf 300 40 Td (5) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 17 0 R >>
+endobj
+17 0 obj
+<< /Length 269 >>
+stream
+BT /F1 24 Tf 72 700 Td (The End) Tj ET
+BT /F1 14 Tf 72 650 Td (This is the last page of the sample book.) Tj ET
+BT /F1 14 Tf 72 622 Td (Reaching it moves the book to Finished.) Tj ET
+BT /F1 14 Tf 72 594 Td (Thank you for reading.) Tj ET
+BT /F1 10 Tf 300 40 Td (6) Tj ET
+endstream
+endobj
+18 0 obj
+<< /Title (&#160;Introduction) /Parent 5 0 R /Dest [6 0 R /Fit] /Next 19 0 R >>
+endobj
+19 0 obj
+<< /Title (Chapter One: Basics) /Parent 5 0 R /Dest [8 0 R /Fit] /Prev 18 0 R /Next 20 0 R /First 22 0 R /Last 23 0 R /Count 2 >>
+endobj
+20 0 obj
+<< /Title (Chapter Two: Practice) /Parent 5 0 R /Dest [14 0 R /Fit] /Prev 19 0 R /Next 21 0 R >>
+endobj
+21 0 obj
+<< /Title (The End) /Parent 5 0 R /Dest [16 0 R /Fit] /Prev 20 0 R >>
+endobj
+22 0 obj
+<< /Title (Section 1.1) /Parent 19 0 R /Dest [10 0 R /Fit] /Next 23 0 R >>
+endobj
+23 0 obj
+<< /Title (Section 1.2) /Parent 19 0 R /Dest [12 0 R /Fit] /Prev 22 0 R >>
+endobj
+xref
+0 24
+0000000000 65535 f 
+0000000015 00000 n 
+0000000103 00000 n 
+0000000194 00000 n 
+0000000291 00000 n 
+0000000391 00000 n 
+0000000464 00000 n 
+0000000590 00000 n 
+0000000946 00000 n 
+0000001072 00000 n 
+0000001427 00000 n 
+0000001555 00000 n 
+0000001916 00000 n 
+0000002044 00000 n 
+0000002384 00000 n 
+0000002512 00000 n 
+0000002864 00000 n 
+0000002992 00000 n 
+0000003313 00000 n 
+0000003409 00000 n 
+0000003555 00000 n 
+0000003668 00000 n 
+0000003754 00000 n 
+0000003845 00000 n 
+trailer
+<< /Size 24 /Root 1 0 R /Info 4 0 R >>
+startxref
+3936
+%%EOF

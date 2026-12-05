@@ -25,10 +25,13 @@ if (missing.length) {
 }
 
 // Origin headers never have a trailing slash; test local dev + the configured app URL.
+// The E2E bucket (NODE_ENV=test, r2:check:test) only serves the test server, so
+// local dev (:3000) isn't required there.
 const normalize = (url) => new URL(url).origin;
+const isTest = env.NODE_ENV === "test";
 const origins = [
   ...new Set([
-    "http://localhost:3000",
+    ...(isTest ? [] : ["http://localhost:3000"]),
     normalize(env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
   ]),
 ];

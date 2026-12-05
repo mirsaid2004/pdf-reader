@@ -4,7 +4,7 @@ A refactor pass **before** new features (Listen, Quizzes, Scan). Goal: a codebas
 UI kit, and has a safety net (CI + end-to-end tests) so that refactors and later features can't silently break things.
 Behaviour should not change; every step must leave the app working.
 
-H2 and H3 are merged; H1 part 1 (CI) is on `phase-12-ci`. Decisions marked **(decide)** need the owner.
+H1 part 1 (CI), H2, H3 and H4 are merged; H1 part 2 (Playwright E2E) is on `phase-14-e2e`. Decisions marked **(decide)** need the owner.
 
 ---
 
@@ -48,7 +48,7 @@ Refactoring without tests means checking everything by hand. Split in two: CI an
     `useBookSearch`), leftovers such as `getUserBooks`, `assertServerEnv`, `getOwnedBookStorage`,
     `DEFAULT_AFTER_SIGN_IN_PATH`, and unused shadcn sub-components (normal for copied primitives; keep those).
 
-**Part 2, later:** Playwright smoke tests (below). The original list:
+**Part 2** (`phase-14-e2e`): Playwright suite in `e2e/` (16 tests, 7 specs) plus a CI job that runs when the `E2E_*` secrets exist; setup in `docs/e2e.md`. The original list:
 
 1. **GitHub Actions CI** on pull requests: `typecheck`, `lint`, `format:check`, `test:unit`, `build`.
 2. **Playwright smoke tests** (already planned in ROADMAP "Deferred §2"): sign-in (mocked session cookie), library
@@ -159,7 +159,7 @@ Not done: `upload-book-panel.tsx` (already split into small components, state in
 
 | Step | What                                      | Size | Depends on      |
 | ---- | ----------------------------------------- | ---- | --------------- |
-| H1   | CI + knip report; Playwright later        | M    | E2E: test DB/R2 |
+| H1   | CI + knip report; Playwright E2E          | M    | E2E: test DB/R2 |
 | H2   | Folder restructure (moves, then cleanups) | M    | merged          |
 | H3   | shadcn/ui + tokens, screen by screen      | L    | merged          |
 | H4   | Split large components, dead code         | M    | H2              |
