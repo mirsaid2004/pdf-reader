@@ -27,11 +27,15 @@ npm run db:generate -- --name <migration_name>   # generate SQL migration from s
 npm run db:migrate     # apply migrations (reads .env.local via @next/env)
 npm run db:push | db:studio
 npm run r2:check       # verifies R2 creds, presigned PUT/GET, Range, and bucket CORS for localhost + NEXT_PUBLIC_APP_URL
+npm run test:e2e       # Playwright: builds into .next-e2e, serves on :3100, uses .env.test.local (docs/e2e.md)
+npm run db:migrate:test | r2:check:test   # same as above, against the test database / bucket
 ```
 
 **CI** (`.github/workflows/ci.yml`) runs typecheck, lint, `format:check`, `test:unit` and `build` on every pull request and push to `main` (Node 24, no secrets: config and env are read lazily, keep it that way so the build never needs them).
 
-`npm run test:unit` runs plain-TypeScript unit tests with Node's built-in runner (`node --test`, Node 24 strips types; test files import with `.ts` extensions and mock timers via `node:test`). Playwright E2E arrives in Phase 8.
+`npm run test:unit` runs plain-TypeScript unit tests with Node's built-in runner (`node --test`, Node 24 strips types; test files import with `.ts` extensions and mock timers via `node:test`).
+
+**E2E** (`e2e/`, setup in `docs/e2e.md`): Playwright against a production build on port 3100 with a **separate Neon branch and R2 bucket** from `.env.test.local` (loaded with `NODE_ENV=test`, so `.env.local` is never read; every `.env.local` key is passed blank to the server, and the run refuses to start if the test DB or bucket equals production's). No OAuth: each test gets its own user + database session cookie and seeded sample book (`e2e/support/fixtures.ts`), deleted with its R2 objects afterwards. `distDir` comes from `NEXT_DIST_DIR` only for this. The CI `e2e` job runs when the `E2E_*` secrets exist and is skipped otherwise.
 
 ## Next.js 16 specifics that matter here
 
